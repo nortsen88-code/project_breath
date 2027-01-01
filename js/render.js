@@ -5,6 +5,7 @@ import{DECOR,bake,animate,fog}from'./decor.js';
 import{drawFoe}from'./enemy.js';
 import{drawObjects}from'./interact.js';
 import{drawAbilities}from'./abilities.js';
+import{DISTRICTS}from'./districts.js';
 import{live}from'./combat.js';
 function glow(g,x,y,rad,col){const q=g.createRadialGradient(x,y,0,x,y,rad);q.addColorStop(0,col);q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(x-rad,y-rad,rad*2,rad*2)}
 const every=(a,b,step,f)=>{for(let i=a;i<b;i+=step)f(i)};
@@ -32,15 +33,18 @@ const PROPS={
   shaft(x){every(60,800,210,j=>{box(x,2272,j,30,14,'#4a4038');box(x,2626,j+90,30,14,'#4a4038')})},
   riser(){}
 };
+const NEW=Object.fromEntries(DISTRICTS.map(d=>[d.id,d]));
+for(const d of DISTRICTS){BG[d.id]=['#08090c','#171a1e'];BACK[d.id]=d.paint;PROPS[d.id]=()=>{}}
 export function createRenderer(ctx,art,world){
   const cache={};
   function build(room){
     const r=rng(room.x*7+room.y+77),[x0,y0,w,h]=[room.x,room.y,room.w,room.h].map(v=>v*T);
     const[back,b]=canvas(w,h),[front,f]=canvas(w,h);
     const g=b.createLinearGradient(0,0,0,h);g.addColorStop(0,BG[room.id][0]);g.addColorStop(1,BG[room.id][1]);b.fillStyle=g;b.fillRect(0,0,w,h);
-    BACK[room.id](b,w,h,r);bake(b,art,room.id);
+    BACK[room.id](b,w,h,r);const d=NEW[room.id],like=d?.like||room.id;bake(b,art,like);
     f.translate(-x0,-y0);PROPS[room.id](f);
-    for(let j=room.y;j<room.y+room.h;j++)for(let i=room.x;i<room.x+room.w;i++){const t=world.map[j][i];if(t!==1&&t!==2)continue;const open=(a,c)=>{const q=world.map[c]?.[a];return q===0||q===2},v=(i*7+j*13+(i*j)%5)%11,m=open(i,j-1)|open(i,j+1)<<1|open(i-1,j)<<2|open(i+1,j)<<3;f.drawImage(art['tiles/'+room.id],t===2?(i%4)*16:m*16,t===2?64:(v<8?v%3:3)*16,16,16,i*T,j*T,16,16)}
+    for(let j=room.y;j<room.y+room.h;j++)for(let i=room.x;i<room.x+room.w;i++){const t=world.map[j][i];if(t!==1&&t!==2)continue;const open=(a,c)=>{const q=world.map[c]?.[a];return q===0||q===2},v=(i*7+j*13+(i*j)%5)%11,m=open(i,j-1)|open(i,j+1)<<1|open(i-1,j)<<2|open(i+1,j)<<3;f.drawImage(art['tiles/'+like],t===2?(i%4)*16:m*16,t===2?64:(v<8?v%3:3)*16,16,16,i*T,j*T,16,16)}
+    if(d){f.globalCompositeOperation='source-atop';f.fillStyle=d.tint+'44';f.fillRect(x0,y0,w,h);f.globalCompositeOperation='source-over'}
     for(let i=x0+40;i<x0+w-40;i+=30+r()*90|0){f.fillStyle=r()<.6?'#43552e':'#4e3a5c';f.fillRect(i,y0+h-49,4+r()*18,2)}
     return{back,front};
   }
@@ -51,13 +55,13 @@ export function createRenderer(ctx,art,world){
     const c=cache[room.id]||=build(room);
     ctx.imageSmoothingEnabled=false;ctx.fillStyle='#050607';ctx.fillRect(0,0,view.w,view.h);
     ctx.save();ctx.translate(-cx,-cy);
-    const bx=x0+Math.round((cx-x0)*(w>view.w?.35:0)),by=y0+Math.round((cy-y0)*.35);ctx.drawImage(c.back,bx,by);animate(ctx,art,room.id,bx,by,time);
+    const bx=x0+Math.round((cx-x0)*(w>view.w?.35:0)),by=y0+Math.round((cy-y0)*.35);ctx.drawImage(c.back,bx,by);const d=NEW[room.id],like=d?.like||room.id;animate(ctx,art,like,bx,by,time);d?.anim?.(ctx,bx,by,time);
     ctx.drawImage(c.front,x0,y0);
     // doors, hatch, breakables
     const f=world.flags;
     ctx.drawImage(art['props/door'],1248,f.has('door')?116:176);
     if(!f.has('hatch'))box(ctx,1392,240,96,10,'#8a6a40');
-    for(const q of world.walls)if(!f.has(q.id)){for(let j=0;j<q.h;j++){box(ctx,q.x*T,(q.y+j)*T,q.w*T,16,'#4a443c');box(ctx,q.x*T+6+j%3*6,(q.y+j)*T+2,2,12,'#17151c')}}
+    for(const q of world.walls)if(!f.has(q.id)){for(let j=0;j<q.h;j++){box(ctx,q.x*T,(q.y+j)*T,q.w*T,16,q.pulse?'#5c3450':q.brk?'#4a443c':'#47555c');box(ctx,q.x*T+6+j%3*6,(q.y+j)*T+2,2,12,'#17151c')}}
     for(const t of world.things){
       if(t.lever){box(ctx,t.x-4,t.y-12,9,12,'#50545a');box(ctx,t.x-1,t.y-(f.has(t.lever)?5:17),3,8,f.has(t.lever)?'#8fae5a':'#c23b3b')}
       if(t.rec){box(ctx,t.x-5,t.y-9,10,9,'#393d42');box(ctx,t.x-3,t.y-7,6,4,f.has('r'+t.x)?'#55585c':Math.sin(time*5)>0?'#c4f070':'#6a8a3a')}
@@ -89,11 +93,11 @@ export function createRenderer(ctx,art,world){
     l.globalCompositeOperation='destination-out';for(const[x,y,s]of lights)glow(l,x-cx,y-cy,s*((x+y)%7<2&&Math.sin(time*31+x)>.85?.6:1),'#000d');
     ctx.drawImage(lc,0,0);
     ctx.globalCompositeOperation='lighter';
-    const tint={ward:'#5a803028',obs:'#30708028',shaft:'#80502022',quarters:'#a0702030',riser:'#30507022',alcove:'#70308040',gate:'#60309038'}[room.id];
+    const tint={ward:'#5a803028',obs:'#30708028',shaft:'#80502022',quarters:'#a0702030',riser:'#30507022',alcove:'#70308040',gate:'#60309038'}[room.id]||d.tint+'28';
     for(const[x,y]of lights.slice(1))glow(ctx,x-cx,y-cy,55,tint);
     if(room.id==='gate')glow(ctx,3200-cx,740-cy,130,Math.sin(time*1.5)>0?'#70409048':'#70409028');
     ctx.globalCompositeOperation='source-over';
-    fog(ctx,art,room.id,view.w,view.h,cx,time);ctx.fillStyle=room.id==='alcove'?'#a8c86088':room.id==='quarters'?'#e0b07066':'#d8d2c255';for(const m of motes)ctx.fillRect(((m.x+time*m.s-cx*.8)%480+480)%480|0,(m.y+Math.sin(time+m.s)*6)|0,1,1);
+    fog(ctx,art,like,view.w,view.h,cx,time);ctx.fillStyle=room.id==='alcove'?'#a8c86088':room.id==='quarters'?'#e0b07066':'#d8d2c255';for(const m of motes)ctx.fillRect(((m.x+time*m.s-cx*.8)%480+480)%480|0,(m.y+Math.sin(time+m.s)*6)|0,1,1);
     every(x0+130,x0+w,310,i=>ctx.drawImage(art['props/cable'],i-cx-Math.round((i-cx-view.w/2)*-.25),y0-cy+(i%3)*8));
   };
   draw.reset=()=>{for(const k in cache)delete cache[k]};

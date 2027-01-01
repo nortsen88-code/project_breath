@@ -7,7 +7,7 @@ export function hurt(p,fromX,fx){
 export const live=(h,time)=>(time+h.o)%2.4<.9;
 export function updateCombat(p,world,fx,time){
   let changed=false;
-  if(p.atk>0){const x=p.x+p.dir*14;if(world.at(x,p.y-13)===4&&world.smash(x)){changed=true;fx.shake=.35;fx.burst(x,p.y-13,'#8f8c88',40)}}
+  if(p.atk>0){const x=p.x+p.dir*14;if(world.at(x,p.y-13)===4&&world.smash(x,p.y-13)){changed=true;fx.shake=.35;fx.burst(x,p.y-13,'#8f8c88',40)}}
   for(const c of world.cysts){
     if(c.hp<=0)continue;
     c.hit=(c.hit||0)-1/60;if(c.type)updateFoe(c,p,world,fx,1/60);else c.x=c.home+Math.sin(time*.9)*c.range;

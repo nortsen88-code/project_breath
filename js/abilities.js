@@ -1,11 +1,12 @@
 // Biological adaptations. Add an entry to ABILITIES (and a key in input.js) for a new one.
 import{sfx}from'./audio.js';
 import{say}from'./ui.js';
+import{PULSE_NODES}from'./districts.js';
 export const SEED={x:2885,y:528,seed:1};
 export const NODES=[
   {id:'bloom',x:2780,y:528,msg:'The bud opens toward you.'},
   {id:'bud',x:2464,y:384,msg:'The growth swells and chokes the steam vent.'},
-  {id:'veins',x:520,y:240,msg:'Veins light under the floor, all running back the way you woke.'}];
+  {id:'veins',x:520,y:240,msg:'Veins light under the floor, all running back the way you woke.'},...PULSE_NODES];
 const near=(o,p,r)=>Math.hypot(o.x-p.x,o.y-p.y)<r;
 export const ABILITIES={pulse:{wind:.45,cooldown:4,radius:72,
   release(p,world,fx){

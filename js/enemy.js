@@ -4,7 +4,7 @@ import{sfx}from'./audio.js';
 const TYPES={1090:'stalker',1680:'crawler',2060:'stalker',2464:'crawler',1860:'stalker'};
 const K={stalker:{w:10,h:30,see:120,walk:22,run:62,reach:28,wind:.55,act:.2,rest:.8},
   crawler:{w:14,h:12,see:95,walk:34,run:78,reach:58,wind:.4,act:.45,rest:.65}};
-export function resetFoes(world){for(const e of world.cysts)if((e.type=TYPES[e.home]))Object.assign(e,K[e.type],{x:e.home,y:e.sy??=e.y,vx:0,vy:0,dir:-1,state:'patrol',t:0,frame:0})}
+export function resetFoes(world){for(const e of world.cysts)if((e.type=e.kind||TYPES[e.home]))Object.assign(e,K[e.type],{x:e.home,y:e.sy??=e.y,vx:0,vy:0,dir:-1,state:'patrol',t:0,frame:0})}
 const go=(e,s,t=0)=>{e.state=s;e.t=t};
 export function updateFoe(e,p,world,fx,dt){
   const k=K[e.type],dx=p.x-e.x,dist=Math.abs(dx),level=Math.abs(p.y-e.y)<40;

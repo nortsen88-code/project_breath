@@ -1,6 +1,6 @@
 import{loadAssets}from'./assets.js';
 import{createInput}from'./input.js';
-import{createWorld,roomAt,T}from'./world.js';
+import{createWorld,roomAt,ROOMS,T}from'./world.js';
 import{createPlayer,updatePlayer}from'./player.js';
 import{createCamera,updateCamera}from'./camera.js';
 import{updateCombat}from'./combat.js';
@@ -32,7 +32,7 @@ updateCamera(cam,player,view,bounds(),0,true);
 function bounds(){return{x:room.x*T,y:room.y*T,w:room.w*T,h:room.h*T}}
 const persist=()=>store(flags,seen,check);
 const records=()=>world.things.filter(o=>o.rec&&flags.has('r'+o.x)).length;
-const menu=createMenu(input,()=>({rooms:seen.size+' / 7',records:records()+' / 6',pulse:flags.has('pulse')}));
+const menu=createMenu(input,()=>({rooms:seen.size+' / '+ROOMS.length,records:records()+' / '+world.things.filter(o=>o.rec).length,pulse:flags.has('pulse')}));
 const still={down:()=>false,hit:()=>false};
 function use(t){
   sfx('use');
