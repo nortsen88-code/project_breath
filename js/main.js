@@ -6,37 +6,56 @@ import{createCamera,updateCamera}from'./camera.js';
 import{updateCombat}from'./combat.js';
 import{createRenderer}from'./render.js';
 import{drawMap}from'./map.js';
-import{load,store,wipe}from'./save.js';
+import{sfx,ambience}from'./audio.js';
+import{resetFoes}from'./enemy.js';
+import{addObjects,updateObjects}from'./interact.js';
+import{SEED,awaken,updateAbilities}from'./abilities.js';
+import{createMenu}from'./menu.js';
+import{load,store}from'./save.js';
 import{say,drawUI}from'./ui.js';
 const cv=document.getElementById('game'),ctx=cv.getContext('2d'),view={w:384,h:216};
 function resize(){
   const vw=window.visualViewport?.width??innerWidth,vh=window.visualViewport?.height??innerHeight;
-  view.w=Math.round(Math.max(320,Math.min(480,216*vw/vh)));cv.width=view.w;cv.height=view.h;
+  view.w=Math.round(Math.max(320,Math.min(480,216*vw/vh)));cv.width=view.w;cv.dataset.drawn='';cv.height=view.h;
   const s=Math.min(vw/view.w,vh/view.h);cv.style.width=view.w*s+'px';cv.style.height=view.h*s+'px';
 }
 addEventListener('resize',resize);resize();
 const art=await loadAssets(),input=createInput(),cam=createCamera(),save=load();
 const flags=new Set(save.flags),seen=new Set(save.seen),world=createWorld(flags);
-let check=save.at||world.spawn,player=createPlayer(check),room=roomAt(check.x,check.y-1),time=0,last=performance.now(),acc=0,near,open=false,erase=false,fade=0,pending=false;
+let check=save.at||world.spawn,player=createPlayer(check),room=roomAt(check.x,check.y-1),time=0,last=performance.now(),acc=0,near,open=false,fade=0,pending=false;
 if(save.at)player.wake=.8;else say('SUBJECT Ø\nContainment status: ███████',4);
 seen.add(room.id);
-const fx={shake:0,flash:0,parts:[],burst(x,y,c,n){while(n--)this.parts.push({x,y,c,vx:Math.random()*120-60,vy:-Math.random()*110,life:.5})}};
+addObjects(world);world.things.push(SEED);world.hazards[2].off='bud';resetFoes(world);let stride=0;
+const fx={stop:0,shake:0,flash:0,parts:[],rings:[],burst(x,y,c,n){while(n--)this.parts.push({x,y,c,vx:Math.random()*120-60,vy:-Math.random()*110,life:.5})}};
 const draw=createRenderer(ctx,art,world);
 updateCamera(cam,player,view,bounds(),0,true);
 function bounds(){return{x:room.x*T,y:room.y*T,w:room.w*T,h:room.h*T}}
 const persist=()=>store(flags,seen,check);
+const records=()=>world.things.filter(o=>o.rec&&flags.has('r'+o.x)).length;
+const menu=createMenu(input,()=>({rooms:seen.size+' / 7',records:records()+' / 6',pulse:flags.has('pulse')}));
+const still={down:()=>false,hit:()=>false};
 function use(t){
-  if(t.lever){if(!flags.has(t.lever)){world.set(t.lever);fx.shake=.5;say(t.msg);draw.reset();persist()}}
+  sfx('use');
+  if(t.seed){if(flags.has('pulse'))say('The husk is empty. Still warm.');else{awaken(player);say('It beats in time with you.',2.4)}}
+  else if(t.need&&!flags.has(t.need))say(t.off);
+  else if(t.lever){if(!flags.has(t.lever)){world.set(t.lever);fx.shake=.5;say(t.msg);draw.reset();persist()}}
   else if(t.rec){flags.add('r'+t.x);say(t.rec,8);persist()}
   else say(t.text,7);
 }
 function step(dt){
-  if(input.hit('map')){open=!open;erase=false}
-  if(open){if(input.hit('use')){if(erase){wipe();location.reload()}erase=true}input.flush();return}
+  if(menu.open){input.flush();return}
+  if(input.hit('map'))open=!open;
+  if(open){input.flush();return}
+  if(fx.stop>0){fx.stop-=dt;return}
+  ambience(dt,flags.has('power'));
   time+=dt;fx.shake-=dt;fx.flash-=dt;fade-=dt;
   if(player.hp<=0){player.dead+=dt;if(player.dead<1.1){input.flush();return}}
-  else updatePlayer(player,input,world,dt);
-  if(player.hp>0&&updateCombat(player,world,fx,time)){draw.reset();persist()}
+  else{
+    const land=player.land;updatePlayer(player,player.cast||player.morph>0?still:input,world,dt);if(updateAbilities(player,input,world,fx,dt)){draw.reset();persist()}updateObjects(world,player,input,fx,dt);
+    if(player.land>land)fx.burst(player.x,player.y-2,'#8f8c88',8);
+    if(player.ground&&Math.abs(player.vx)>20&&(stride-=dt)<0){stride=.25;sfx('step')}
+  }
+  if(player.hp>0&&!(player.morph>0)&&updateCombat(player,world,fx,time)){draw.reset();persist()}
   const now=roomAt(player.x,player.y-1);
   const moved=now&&now!==room;
   if(moved){room=now;fade=.35;pending=true;if(!seen.has(room.id))say(room.name,3);seen.add(room.id);persist()}
@@ -46,17 +65,20 @@ function step(dt){
   updateCamera(cam,player,view,bounds(),dt,moved);
   for(const q of fx.parts){q.vy+=300*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt}
   fx.parts=fx.parts.filter(q=>q.life>0);
-  if(player.hp<=0&&player.dead>=1.1){player=createPlayer(check);player.wake=.9;room=roomAt(check.x,check.y-1);updateCamera(cam,player,view,bounds(),0,true);say('Again, you wake.',4)}
+  if(player.hp<=0&&player.dead>=1.1){player=createPlayer(check);player.wake=.9;resetFoes(world);room=roomAt(check.x,check.y-1);updateCamera(cam,player,view,bounds(),0,true);say('Again, you wake.',4)}
   near=world.things.find(t=>Math.abs(t.x-player.x)<20&&Math.abs(t.y-player.y)<20);
-  if(near&&input.hit('use'))use(near);
+  if(near&&!player.cast&&!(player.morph>0)&&input.hit('use'))use(near);
+  document.querySelector('[data-a=use]').classList.toggle('near',!!near);
+  document.querySelector('[data-a=pulse]').hidden=!(player.pulse=flags.has('pulse'));
   input.flush();
 }
 requestAnimationFrame(function loop(t){
   const frame=Math.max(0,Math.min((t-last)/1000,.1));acc+=frame;last=t;
   while(acc>=1/60){step(1/60);acc-=1/60}
-  draw(view,cam,player,fx,time,room);
+  if(menu.open&&cv.dataset.drawn){requestAnimationFrame(loop);return}
+  draw(view,cam,player,fx,time,room);cv.dataset.drawn=1;
   if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade*2.8})`;ctx.fillRect(0,0,view.w,view.h)}
-  drawUI(ctx,view,player,fx,near&&(matchMedia('(pointer:coarse)').matches?'Press Use':'Press E'),frame);
-  if(open)drawMap(ctx,view,seen,room,player,world.things.filter(o=>o.rec&&flags.has('r'+o.x)).length);
+  drawUI(ctx,view,player,fx,near&&(matchMedia('(pointer:coarse)').matches?'Press Use':'Press E'),menu.open?0:frame);
+  if(open)drawMap(ctx,view,seen,room,player,records());
   requestAnimationFrame(loop);
 });

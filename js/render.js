@@ -2,6 +2,9 @@ import{canvas,rng,box}from'./assets.js';
 import{T}from'./world.js';
 import{frameOf}from'./player.js';
 import{DECOR,bake,animate,fog}from'./decor.js';
+import{drawFoe}from'./enemy.js';
+import{drawObjects}from'./interact.js';
+import{drawAbilities}from'./abilities.js';
 import{live}from'./combat.js';
 function glow(g,x,y,rad,col){const q=g.createRadialGradient(x,y,0,x,y,rad);q.addColorStop(0,col);q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(x-rad,y-rad,rad*2,rad*2)}
 const every=(a,b,step,f)=>{for(let i=a;i<b;i+=step)f(i)};
@@ -63,22 +66,25 @@ export function createRenderer(ctx,art,world){
     if(room.id==='shaft')every(140,800,220,j=>{ctx.save();ctx.translate(2460,j);ctx.rotate(time*2);for(let k=0;k<4;k++){ctx.rotate(Math.PI/2);box(ctx,3,-4,30,9,'#3c3630')}ctx.restore()});
     for(const e of world.cysts){
       if(e.hp<=0){box(ctx,e.x-9,e.y-2,18,2,'#4b5a34');continue}
+      if(e.type){drawFoe(ctx,art,e);continue}
       const s=Math.round(Math.sin(time*3+e.home));
       if(e.range)for(let k=-9;k<=9;k+=6)box(ctx,e.x+k,e.y-4+((time*8+k|0)&1),2,4,'#3c2c48');
       ctx.fillStyle=e.hit>0?'#fff':'#5c4468';ctx.beginPath();ctx.ellipse(e.x,e.y-7,9+s,e.range?6:8-s,0,0,7);ctx.fill();box(ctx,e.x-4,e.y-10,4,3,'#a8c860');
     }
-    for(const z of world.hazards){box(ctx,z.x-8,z.y-2,16,3,'#555a60');if(live(z,time)){ctx.fillStyle=z.k==='steam'?'#c8d0d040':'#e8f4b0';for(let k=0;k<(z.k==='steam'?9:3);k++)ctx.fillRect(z.x-5+Math.random()*8,z.y-6-Math.random()*(z.k==='steam'?28:5),z.k==='steam'?5:1,z.k==='steam'?5:4)}}
+    for(const z of world.hazards){box(ctx,z.x-8,z.y-2,16,3,'#555a60');if(!f.has(z.off)&&live(z,time)){ctx.fillStyle=z.k==='steam'?'#c8d0d040':'#e8f4b0';for(let k=0;k<(z.k==='steam'?9:3);k++)ctx.fillRect(z.x-5+Math.random()*8,z.y-6-Math.random()*(z.k==='steam'?28:5),z.k==='steam'?5:1,z.k==='steam'?5:4)}}
     if(p.inv<=0||p.hp<=0||p.inv>.7||(time*16&1)){
-      const[an,n]=frameOf(p);ctx.save();ctx.translate(Math.round(p.x),Math.round(p.y));ctx.scale(p.dir,1);
+      const[an,n]=frameOf(p);ctx.save();ctx.translate(Math.round(p.x),Math.round(p.y));const q=p.cast?p.cast.t/.45:0;ctx.scale(p.dir*(1+q*.15),1-q*.12);
       ctx.drawImage(art['player/'+an],n*56,0,56,32,-28,-31,56,32);ctx.restore();
     }
     if(p.atk>0){ctx.strokeStyle='#e8f0d0';ctx.lineWidth=2;ctx.beginPath();const a=p.dir>0?0:Math.PI;ctx.arc(p.x+p.dir*5,p.y-13,17,a-1.1,a+1.1);ctx.stroke()}
+    drawObjects(ctx,art,world,p,time);drawAbilities(ctx,world,p,time,fx);
     for(const q of fx.parts){ctx.fillStyle=q.c;ctx.fillRect(q.x|0,q.y|0,2,2)}
     ctx.restore();
     // lighting
     const lights=[[p.x,p.y-14,75]];
     every(x0+90,x0+w,190,i=>every(y0+150,y0+h,200,j=>lights.push([i,j,85])));
     for(const t of world.things)if(t.rec||t.lever)lights.push([t.x,t.y-10,40]);
+    for(const e of world.cysts)if(e.type&&e.hp>0)lights.push([e.x,e.y-14,34]);
     l.globalCompositeOperation='source-over';l.clearRect(0,0,480,288);l.fillStyle=room.id==='quarters'?'#0a060488':'#04050aa8';l.fillRect(0,0,480,288);
     l.globalCompositeOperation='destination-out';for(const[x,y,s]of lights)glow(l,x-cx,y-cy,s*((x+y)%7<2&&Math.sin(time*31+x)>.85?.6:1),'#000d');
     ctx.drawImage(lc,0,0);

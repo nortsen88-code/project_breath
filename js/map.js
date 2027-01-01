@@ -15,5 +15,5 @@ export function drawMap(ctx,view,seen,cur,p,records){
   ctx.fillStyle='#c4f070';ctx.fillRect(ox+p.x/T*s-2,oy+p.y/T*s-4,4,4);
   ctx.fillStyle='#d8d2c2';ctx.fillText(cur.name,view.w/2,34);
   ctx.fillText('Records '+records+'/6',view.w/2,168);
-  ctx.fillStyle='#8f8c88';ctx.fillText('Map to close. Use twice to erase progress.',view.w/2,190);
+  ctx.fillStyle='#8f8c88';ctx.fillText('Map to close.',view.w/2,190);
 }

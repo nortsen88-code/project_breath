@@ -12,6 +12,8 @@ export function moveBody(b,w,dt){
   if(b.vy>=0){
     const top=Math.floor(ny/T)*T;
     if(xs.some(x=>{const t=w.at(x,ny);return solid(t)||(t===2&&b.y<=top+.5)})){ny=top;b.vy=0;b.ground=true}
-  }else if(xs.some(x=>solid(w.at(x,ny-b.h)))){ny=(Math.floor((ny-b.h)/T)+1)*T+b.h;b.vy=0}
+  }else if(xs.some(x=>solid(w.at(x,ny-b.h)))){
+    const o=[2,-2,4,-4].find(o=>xs.every(x=>!solid(w.at(x+o,ny-b.h))&&!solid(w.at(x+o,b.y-1))));
+    if(o)b.x+=o;else ny=(Math.floor((ny-b.h)/T)+1)*T+b.h;b.vy=0}
   b.y=ny;
 }
