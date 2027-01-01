@@ -5,7 +5,8 @@ export function drawUI(ctx,view,p,fx,prompt,dt){
   if((timer-=dt)<=0)el.hidden=true;
   const fade=Math.max(p.wake-1,0);if(fade){ctx.fillStyle=`rgba(0,0,0,${fade})`;ctx.fillRect(0,0,view.w,view.h)}
   if(fx.flash>0){ctx.fillStyle=`rgba(194,59,59,${fx.flash})`;ctx.fillRect(0,0,view.w,view.h)}
-  for(let i=0;i<5;i++)box(ctx,8+i*11,8,8,8,i<p.hp?'#d8d2c2':'#2a2d32');
+  box(ctx,5,5,66,22,'#14181a','#8f8c88');ctx.font='6px monospace';ctx.textAlign='left';ctx.fillStyle='#8fae5a';ctx.fillText('LUNG INC. VITALS',8,11);
+  for(let i=0;i<5;i++){box(ctx,9+i*12,14,9,10,'#07080a');if(i<p.hp)box(ctx,11+i*12,16,5,6,p.hp<3?'#e0524a':'#c4f070')}
   ctx.font='8px monospace';ctx.fillStyle='#d8d2c2';ctx.textAlign='center';
   if(prompt)ctx.fillText(prompt,view.w/2,40);
 }

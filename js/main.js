@@ -34,8 +34,9 @@ function step(dt){
   if(input.hit('map')){open=!open;erase=false}
   if(open){if(input.hit('use')){if(erase){wipe();location.reload()}erase=true}input.flush();return}
   time+=dt;fx.shake-=dt;fx.flash-=dt;fade-=dt;
-  updatePlayer(player,input,world,dt);
-  if(updateCombat(player,world,fx,time)){draw.reset();persist()}
+  if(player.hp<=0){player.dead+=dt;if(player.dead<1.1){input.flush();return}}
+  else updatePlayer(player,input,world,dt);
+  if(player.hp>0&&updateCombat(player,world,fx,time)){draw.reset();persist()}
   const now=roomAt(player.x,player.y-1);
   const moved=now&&now!==room;
   if(moved){room=now;fade=.35;pending=true;if(!seen.has(room.id))say(room.name,3);seen.add(room.id);persist()}
@@ -45,7 +46,7 @@ function step(dt){
   updateCamera(cam,player,view,bounds(),dt,moved);
   for(const q of fx.parts){q.vy+=300*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt}
   fx.parts=fx.parts.filter(q=>q.life>0);
-  if(player.hp<=0){player=createPlayer(check);player.wake=.9;room=roomAt(check.x,check.y-1);updateCamera(cam,player,view,bounds(),0,true);say('Again, you wake.',4)}
+  if(player.hp<=0&&player.dead>=1.1){player=createPlayer(check);player.wake=.9;room=roomAt(check.x,check.y-1);updateCamera(cam,player,view,bounds(),0,true);say('Again, you wake.',4)}
   near=world.things.find(t=>Math.abs(t.x-player.x)<20&&Math.abs(t.y-player.y)<20);
   if(near&&input.hit('use'))use(near);
   input.flush();
