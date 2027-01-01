@@ -1,11 +1,23 @@
-export const ACTIONS={left:'Move left',right:'Move right',jump:'Jump',attack:'Attack',use:'Interact',pulse:'Pulse',map:'Map',pause:'Pause'};
-const DEFAULTS={left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],jump:['Space','KeyW','ArrowUp'],attack:['KeyJ','KeyX'],use:['KeyE',null],pulse:['KeyK','KeyC'],map:['KeyM',null],pause:['KeyP',null]};
+export const ACTIONS={left:'Move left',right:'Move right',up:'Aim up',down:'Aim down',jump:'Jump',attack:'Attack',use:'Interact',pulse:'Pulse',map:'Map',pause:'Pause'};
+const DEFAULTS={left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],jump:['Space','KeyZ',null],attack:['KeyJ','KeyX'],use:['KeyE',null],pulse:['KeyK','KeyC'],map:['KeyM',null],pause:['KeyP',null]};
 const STORE='breath-keys'; // separate from the progress save
 const RESERVED=/^(Escape|Tab|KeyV|Backspace|Delete|F\d+|(Control|Alt|Meta|OS).*|ContextMenu|Unidentified|)$/;
 const copy=o=>Object.fromEntries(Object.entries(o).map(([a,k])=>[a,[...k]]));
 let binds=copy(DEFAULTS),names={};
 try{
   const s=JSON.parse(localStorage.getItem(STORE)),used=new Set(),next={};
+  // settings saved before up/down existed keep their keys; the new actions take what is free
+  const added=['up','down'].filter(a=>!s.binds[a]);
+  if(added.length){
+    const taken=new Set(Object.values(s.binds).flat());
+    for(const a of added){
+      const j=s.binds.jump;
+      if(a==='up'&&j.some(c=>c&&!DEFAULTS.up.includes(c))){s.binds.jump=j.map(c=>DEFAULTS.up.includes(c)?null:c);DEFAULTS.up.forEach(c=>taken.delete(c))}
+      let k=DEFAULTS[a].filter(c=>!taken.has(c));
+      if(!k.length)k=[(a==='up'?['KeyI','KeyR','KeyT']:['KeyN','KeyB','KeyG']).find(c=>!taken.has(c))];
+      s.binds[a]=k;k.forEach(c=>taken.add(c));
+    }
+  }
   for(const a in DEFAULTS){
     next[a]=DEFAULTS[a].map((_,i)=>{const c=s.binds[a][i];if(typeof c!=='string'||RESERVED.test(c)||used.has(c))return null;used.add(c);return c});
     if(a!=='pause'&&!next[a].some(Boolean))throw 0;

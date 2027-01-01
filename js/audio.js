@@ -14,7 +14,7 @@ function unlock(){
   noise(0,240,.09,true);
   hum=node(0);const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=100;o.connect(hum);o.start();
 }
-const S={step:()=>noise(.06,500,.18),jump:()=>tone(160,300,.1,'triangle',.12),land:()=>noise(.12,300,.4),swing:()=>noise(.09,2600,.18),
+const S={beat:()=>{tone(70,38,.16,'sine',.4);setTimeout(()=>tone(60,34,.14,'sine',.25),190)},alarm:()=>{tone(330,300,.45,'triangle',.06);setTimeout(()=>tone(247,230,.5,'triangle',.05),420)},hiss:()=>noise(1.6,3800,.16),drip:()=>tone(950,480,.08,'sine',.07),step:()=>noise(.06,500,.18),jump:()=>tone(160,300,.1,'triangle',.12),land:()=>noise(.12,300,.4),swing:()=>noise(.09,2600,.18),
   hit:()=>{noise(.1,900,.5);tone(180,50,.12,'square',.15)},hurt:()=>tone(320,70,.3,'sawtooth',.2),cue:()=>tone(90,55,.4,'sawtooth',.18),lunge:()=>tone(120,380,.18,'sawtooth',.12),
   use:()=>{tone(700,700,.06,'square',.08);tone(1050,1050,.14,'square',.05)},break:()=>noise(.5,1400,.5),clank:()=>tone(210,180,.25,'triangle',.05),zap:()=>noise(.08,5000,.08),charge:()=>tone(55,150,.45,'sine',.35),pulse:()=>{tone(95,30,.7,'sine',.5);noise(.4,700,.4)}};
 export const sfx=n=>S[n]?.();

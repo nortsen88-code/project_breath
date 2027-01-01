@@ -14,6 +14,7 @@ import{SEED,awaken,updateAbilities}from'./abilities.js';
 import{createMenu}from'./menu.js';
 import{load,store}from'./save.js';
 import{say,drawUI}from'./ui.js';
+import{createOpening}from'./opening.js';
 const cv=document.getElementById('game'),ctx=cv.getContext('2d'),view={w:384,h:216};
 function resize(){
   const vw=window.visualViewport?.width??innerWidth,vh=window.visualViewport?.height??innerHeight;
@@ -24,7 +25,7 @@ addEventListener('resize',resize);resize();
 const art=await loadAssets(),input=createInput(),cam=createCamera(),save=load();
 const flags=new Set(save.flags),seen=new Set(save.seen),world=createWorld(flags);
 let check=save.at||world.spawn,player=createPlayer(check),room=roomAt(check.x,check.y-1),time=0,last=performance.now(),acc=0,near,open=false,fade=0,pending=false;
-if(save.at)player.wake=.8;else say('SUBJECT Ø\nContainment status: ███████',4);
+if(save.at)player.wake=.8;
 animate(player,0);
 seen.add(room.id);
 addObjects(world);world.things.push(SEED);world.hazards[2].off='bud';resetFoes(world);let stride=0;
@@ -35,6 +36,12 @@ function bounds(){return{x:room.x*T,y:room.y*T,w:room.w*T,h:room.h*T}}
 const persist=()=>store(flags,seen,check);
 const records=()=>world.things.filter(o=>o.rec&&flags.has('r'+o.x)).length;
 const menu=createMenu(input,()=>({rooms:seen.size+' / '+ROOMS.length,records:records()+' / '+world.things.filter(o=>o.rec).length,pulse:flags.has('pulse')}));
+// new game only: a save (written when the opening ends or is skipped) suppresses it
+let intro=null;
+if(!save.at){player.wake=0;intro=createOpening({ctx,view,draw,player,fx,room,bounds,paused:()=>menu.open,onEnd(length){
+  intro=null;time=length;player.anim=null;animate(player,0);fx.parts=[];fade=0;
+  updateCamera(cam,player,view,bounds(),0,true);input.clear();persist();say('SUBJECT Ø\nContainment status: ███████',4);
+}})}
 const still={down:()=>false,hit:()=>false};
 function use(t){
   sfx('use');
@@ -46,6 +53,7 @@ function use(t){
 }
 function step(dt){
   if(menu.open){input.flush();return}
+  if(intro){intro.update(dt);input.flush();return}
   if(input.hit('map'))open=!open;
   if(open){input.flush();return}
   if(fx.stop>0){fx.stop-=dt;return}
@@ -79,6 +87,7 @@ requestAnimationFrame(function loop(t){
   const frame=Math.max(0,Math.min((t-last)/1000,.1));acc+=frame;last=t;
   while(acc>=1/60){step(1/60);acc-=1/60}
   if(menu.open&&cv.dataset.drawn){requestAnimationFrame(loop);return}
+  if(intro){intro.render();cv.dataset.drawn=1;requestAnimationFrame(loop);return}
   draw(view,cam,player,fx,time,room);cv.dataset.drawn=1;
   if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade*2.8})`;ctx.fillRect(0,0,view.w,view.h)}
   drawUI(ctx,view,player,fx,near&&(matchMedia('(pointer:coarse)').matches?'Press Use':'Press '+input.label('use')),menu.open?0:frame);

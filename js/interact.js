@@ -26,7 +26,7 @@ export function updateObjects(world,p,input,fx,dt){
   if(c.vx)p.x=c.x-dir*11;
   if(p.vy>=0&&Math.abs(p.x-c.x)<11&&p.y>=c.y-14&&p.y<=c.y-7){p.y=c.y-14;p.vy=0;p.ground=true}
   const f=world.fuse;
-  if(!world.flags.has('fuse')&&p.atk>0&&Math.abs(f.x-p.x-p.dir*14)<14&&Math.abs(f.y-p.y)<20){world.set('fuse');fx.shake=.4;fx.stop=.08;fx.burst(f.x,f.y-14,'#e8f4b0',30);sfx('break');say('The valve controller bursts. The steam dies.')}
+  if(!world.flags.has('fuse')&&p.atk>0&&!p.aim&&Math.abs(f.x-p.x-p.dir*14)<14&&Math.abs(f.y-p.y)<20){world.set('fuse');fx.shake=.4;fx.stop=.08;fx.burst(f.x,f.y-14,'#e8f4b0',30);sfx('break');say('The valve controller bursts. The steam dies.')}
 }
 export function drawObjects(g,art,world,p,time){
   const f=world.flags,c=world.crate,u=world.fuse,r=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x|0,y|0,w,h)};

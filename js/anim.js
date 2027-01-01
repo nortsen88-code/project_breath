@@ -32,7 +32,7 @@ const FRAME={
   fall:p=>['fall',p.vy>180?1:0],
   land:p=>['land',p.land>.09?0:p.land>.045?1:2],
   // the hit lands on the first frame of a swing, so anticipation is very short
-  attack:p=>{const e=.32-p.cool;return['attack',e<.035?0:e<.1?1:e<.16?2:e<.24?3:4]},
+  attack:p=>{const e=.32-p.cool;return[p.aim<0?'attackup':p.aim>0?'attackdown':'attack',e<.035?0:e<.1?1:e<.16?2:e<.24?3:4]},
   charge:p=>['charge',Math.min(3,p.cast.t/ABILITIES[p.cast.id].wind*4|0)],
   release:p=>['release',once(.25-p.burst,12,3)],
   morph:p=>{const e=2.6-p.morph;return['charge',Math.min(3,(e/2.6*3|0)+loop(e,4+e*3,2))]},

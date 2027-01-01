@@ -79,7 +79,7 @@ export function createRenderer(ctx,art,world){
       const[an,n]=p.anim?.frame||['idle',0];ctx.save();ctx.translate(Math.round(p.x),Math.round(p.y));ctx.scale(p.dir,1);
       ctx.drawImage(art['player/'+an],n*56,0,56,32,-28,-31,56,32);ctx.restore();
     }
-    if(p.atk>0){ctx.strokeStyle='#e8f0d0';ctx.lineWidth=2;ctx.beginPath();const a=p.dir>0?0:Math.PI;ctx.arc(p.x+p.dir*5,p.y-13,17,a-1.1,a+1.1);ctx.stroke()}
+    if(p.atk>0){ctx.strokeStyle='#e8f0d0';ctx.lineWidth=2;ctx.beginPath();const a=p.aim?p.aim*Math.PI/2:p.dir>0?0:Math.PI;ctx.arc(p.x+(p.aim?0:p.dir*5),p.y-(p.aim<0?18:p.aim>0?4:13),p.aim?20:17,a-1.1,a+1.1);ctx.stroke()}
     drawObjects(ctx,art,world,p,time);drawAbilities(ctx,world,p,time,fx);
     for(const q of fx.parts){ctx.fillStyle=q.c;ctx.fillRect(q.x|0,q.y|0,2,2)}
     ctx.restore();
