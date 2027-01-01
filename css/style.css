@@ -9,6 +9,9 @@ canvas{image-rendering:pixelated}
 button{width:62px;height:62px;border-radius:50%;border:1px solid #d8d2c255;background:#1a1d2188;color:#d8d2c2;font:12px ui-monospace,monospace;touch-action:none}
 button.on{background:#8fae5a66}
 @media (pointer:coarse){#touch{display:flex}}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);gap:5px}
+#touch .dpad button{width:58px;height:58px}
+.dpad [data-a=up]{grid-area:1/2}.dpad [data-a=left]{grid-area:2/1}.dpad [data-a=down]{grid-area:2/2}.dpad [data-a=right]{grid-area:2/3}
 @media (pointer:coarse) and (orientation:portrait){#rotate{display:grid;place-items:center;position:fixed;inset:0;background:#07080a;z-index:9}}
 #mapbtn{position:fixed;z-index:2;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:48px;height:48px}
 /* Lung Inc. equipment skin */
@@ -35,3 +38,6 @@ button.near{border-color:#c4f070;color:#c4f070}
 #menu .bind button{min-height:30px;margin-top:3px;padding:0 4px;text-align:center;font-size:12px}
 #menu .bind button.wait{border-color:#c4f070;background:#4f6a48}
 #menu p{font-size:11px;margin-top:6px}
+[data-cine] #touch,[data-cine] #mapbtn{display:none}
+#skip{position:fixed;z-index:4;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:auto;height:40px;padding:0 14px}
+#skip[hidden],[data-paused] #skip{display:none}
