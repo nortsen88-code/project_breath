@@ -145,3 +145,25 @@ def fog(d):
     for _ in range(420):
         x,y=r.randrange(96),int(r.triangular(0,31,20));d.line([x,y,x+2,y],fill=(190,200,190,38))
 prop('fog',96,32,fog)
+
+# enemies, facing right. frames: walk, walk, windup, strike, recover, hurt
+def foe(n,h,fn):
+    im,_=new(192,h)
+    for f in range(6):
+        c,d=new(32,h);fn(d,f);im.paste(outline(c),(f*32,0))
+    im.save(f'assets/enemy/{n}.png')
+def stalker(d,f):   # tall restraint-hooded orderly with over-long arms
+    s=(3,-3,1,5,2,-2)[f];lean=(0,0,-3,4,2,-4)[f];x=16+lean
+    for foot,c in((16-s,G),(16+s,S)):d.line([16,27,(16+foot)//2+2,33,foot,38],fill=c,width=2)
+    d.polygon([(x-4,13),(x+4,13),(18,28),(13,28)],fill='#6f6d66')
+    d.rectangle([x-3,3,x+3,11],fill=I);d.line([x-3,6,x+3,6],fill=S);d.rectangle([x+1,8,x+2,9],fill='#ff6a5a' if f in(2,3) else P)
+    hand=((x+5,30),(x+3,31),(x-9,2),(x+13,22),(x+9,34),(x-6,27))[f]
+    d.line([x+2,15,(x+hand[0])//2+3,(15+hand[1])//2,*hand],fill=I,width=2);d.line([*hand,hand[0]+2,hand[1]+3],fill=S)
+def crawler(d,f):   # low many-legged culture with a swollen sac
+    y=(12,12,15,8,14,11)[f]
+    for i,x in enumerate((7,12,19,24)):
+        k=(i+f)%2*3;d.line([x,y+2,x+(-5 if x<16 else 5),y-2+k,x+(-7 if x<16 else 7)+k,y+9 if f==3 else 22],fill=S)
+    d.ellipse([5,y-5,19,y+6],fill=P);d.ellipse([7,y-4,12,y],fill='#b090c0')
+    d.ellipse([17,y-2,27,y+6],fill=I);d.point((24,y+1),E);d.point((22,y+3),E)
+    if f in(2,3):d.line([27,y+2,30,y-1],fill=I);d.line([27,y+5,30,y+8],fill=I)
+foe('stalker',40,stalker);foe('crawler',24,crawler)
