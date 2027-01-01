@@ -10,8 +10,8 @@ def outline(im):
         for x in range(w):
             if not p[x,y][3] and any(0<=x+i<w and 0<=y+j<h and p[x+i,y+j][3] for i,j in((1,0),(-1,0),(0,1),(0,-1))):q[x,y]=(23,21,28,255)
     return im
-def body(f1=(-3,0),f2=(3,0),h1=(6,9),h2=(-5,11),drop=0,lean=0):
-    im,d=new(56,32);c=28;hip=(c,20+drop);sh=(c+lean,12+drop)
+def body(f1=(-3,0),f2=(3,0),h1=(6,9),h2=(-5,11),drop=0,lean=0,br=0,head=(0,0),organ=0,flex=0):
+    im,d=new(56,32);c=28;hip=(c,20+drop);sh=(c+lean,12+drop-br)
     def limb(a,b,bend,col):
         m=((a[0]+b[0])/2+bend,(a[1]+b[1])/2);d.line([a,m,b],fill=col,width=2)
     limb(sh,(sh[0]+h2[0],sh[1]+h2[1]),-2,G)
@@ -21,10 +21,18 @@ def body(f1=(-3,0),f2=(3,0),h1=(6,9),h2=(-5,11),drop=0,lean=0):
     for k in(0,3,6):d.point((sh[0]-5,sh[1]+k),S)          # spine nodes
     d.ellipse([sh[0]-5,sh[1]-2,sh[0]-1,sh[1]+2],fill=P)   # shoulder growth
     limb(hip,(c+f1[0],30+f1[1]),2,I)
-    x,y=sh[0]+1,sh[1]-6
+    if br:d.ellipse([sh[0]-6,sh[1]-2,sh[0]-1,sh[1]+2],fill=P);d.point((sh[0]+3,sh[1]+2),I)
+    x,y=sh[0]+1+head[0],sh[1]-6+head[1]
     d.ellipse([x-4,y-4,x+3,y+4],fill=I);d.line([x-4,y-1,x-4,y+2],fill=S);d.point((x+2,y),E);d.point((x,y+1),G)
     limb(sh,(sh[0]+h1[0],sh[1]+h1[1]),-1,I)
     d.point((sh[0]+h1[0]+1,sh[1]+h1[1]+1),S)              # long finger
+    if flex:d.point((sh[0]+h1[0]+1+flex,sh[1]+h1[1]),I);d.point((sh[0]-5-flex//2,sh[1]-1),P)
+    if organ:  # chest organ with uneven veins
+        ox,oy=sh[0],sh[1]+3
+        if organ>1:d.line([ox,oy,ox-3,oy-2,ox-5,oy-1],fill=E);d.line([ox,oy,ox+1,oy+4],fill=E)
+        if organ>2:d.line([ox,oy,ox+3,oy-3],fill=E);d.line([ox+1,oy+4,ox-1,oy+7],fill=E)
+        r=(0,1,1,2)[organ];d.ellipse([ox-r,oy-r,ox+r,oy+r],fill=E if organ>1 else '#9bb05a')
+        if organ>2:d.rectangle([ox,oy-1,ox+1,oy],fill='#f4ffe0')
     return outline(im)
 def sheet(n,frames):
     im,_=new(56*len(frames),32)
@@ -36,16 +44,21 @@ def gait(n,stride,lift,lean,drop):
         a=i/n*math.tau;s,c=math.sin(a),math.cos(a)
         out.append(body((round(stride*s),-max(0,round(lift*c))),(round(-stride*s),-max(0,round(-lift*c))),(round(-stride*s)+2,9),(round(stride*s)-2,10),drop+(i%3==0),lean))
     return out
-sheet('idle',[body(drop=d,h1=(6,9+d)) for d in(0,0,1,1)])
+sheet('idle',[body(br=b,h1=(6,9+b),h2=(-5,11+h)) for b,h in((0,0),(0,0),(1,0),(1,1),(1,0),(0,0))])
+sheet('twitch',[body(head=(0,1)),body(head=(-1,1),flex=1),body(head=(-1,1),flex=2,br=1,organ=1),body(head=(1,0),flex=1,br=1),body(head=(1,0),flex=2),body()])
+sheet('start',[body((-2,0),(3,0),(3,10),(-4,10),2,2),body((5,-1),(-5,0),(-1,10),(1,9),1,4)])
+sheet('stop',[body((7,0),(-3,0),(9,6),(3,8),2,-3),body((5,0),(-3,0),(8,8),(-2,10),2,-1,head=(1,0)),body((3,0),(-3,0),drop=1,br=1,head=(1,1))])
 sheet('walk',gait(6,5,2,1,0));sheet('run',gait(6,8,5,4,1))
-sheet('jump',[body((-2,-2),(4,-5),(7,2),(-6,6),-1,2),body((-1,-5),(4,-6),(6,0),(-7,4),0,1)])
+sheet('jump',[body((-1,0),(0,0),(2,11),(-2,12),-1,1,head=(1,0)),body((-2,-2),(4,-5),(7,2),(-6,6),-1,2),body((-1,-5),(4,-6),(6,0),(-7,4),0,1),body((-4,-6),(3,-5),(9,3),(-9,2),0,1,br=1,head=(0,1))])
 sheet('fall',[body((-3,-3),(4,-2),(7,-2),(-7,0)),body((-4,0),(5,-2),(6,-6),(-6,-5))])
-sheet('land',[body((-6,0),(6,0),(8,9),(-8,9),5,2),body((-4,0),(4,0),(7,9),(-6,10),2,1)])
-sheet('attack',[body(h1=(-7,0),lean=-2),body((5,0),(-5,0),(12,0),(-7,6),1,4),body((5,0),(-5,0),(13,5),(-7,8),2,4),body((3,0),(-3,0),(8,9),(-5,10),1,2)])
-sheet('hurt',[body((-1,0),(5,-2),(-6,-3),(-8,3),0,-4),body((-2,0),(5,0),(-4,0),(-7,6),1,-3)])
+sheet('land',[body((-6,0),(6,0),(8,9),(-8,9),5,2,head=(1,2)),body((-5,0),(5,0),(7,9),(-7,10),3,1,head=(0,1)),body((-3,0),(3,0),drop=1,br=1)])
+sheet('attack',[body((-3,0),(4,0),(-9,-2),(5,8),1,-3,head=(-1,0)),body((5,0),(-5,0),(13,0),(-7,6),1,4,flex=2),body((5,0),(-5,0),(13,5),(-7,8),2,4,flex=1),body((5,0),(-4,0),(9,10),(-6,9),2,3),body((3,0),(-3,0),(8,9),(-5,10),1,1)])
+sheet('charge',[body((-4,0),(4,0),(3,7),(-3,8),1,1,head=(0,1),organ=1),body((-5,0),(5,0),(2,5),(-1,7),2,2,head=(1,2),organ=2),body((-5,0),(5,0),(3,4),(0,6),3,2,head=(1,3),organ=2,br=1),body((-5,0),(5,0),(3,3),(0,4),3,3,head=(1,3),organ=3,flex=1)])
+sheet('release',[body((-6,0),(6,0),(-9,1),(-11,4),0,-4,br=1,head=(-2,-1),organ=3,flex=2),body((-5,0),(5,0),(-8,5),(-9,7),0,-2,head=(-1,0),organ=2,flex=1),body((-3,0),(3,0),drop=1,organ=1)])
+sheet('hurt',[body((-1,0),(5,-2),(-6,-3),(-8,3),0,-4,head=(-2,1),flex=2),body((-2,0),(5,0),(-4,0),(-7,6),1,-3,head=(-1,1)),body((-2,0),(4,0),(3,9),(-6,9),2,-1,head=(0,1))])
 def fallen(a):
     im=body((-1,0),(2,0),(3,11),(-3,12),int(a/30)).rotate(a,Image.NEAREST,center=(28,30),translate=(0,-round(4*a/90)));return im
-sheet('death',[fallen(a) for a in(0,10,28,52,78,90)])
+sheet('death',[body((-2,0),(5,0),(-7,-2),(-9,4),0,-4,head=(-2,-1),organ=2,flex=2),body((-3,0),(3,0),(2,6),(-2,8),3,2,head=(1,3),organ=1)]+[fallen(a) for a in(0,10,28,52,78,90)])
 
 # tiles: 16 edge masks across (1 up,2 down,4 left,8 right open), 4 variants down, platforms on row 5
 TS={'ward':('#a9a596','#6f6d66','#e3ddcb','#8fae5a'),'obs':('#3c5258','#233338','#86a4a6','#c4f070'),
