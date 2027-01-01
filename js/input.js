@@ -1,4 +1,4 @@
-const KEYS={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump',KeyJ:'attack',KeyX:'attack',KeyE:'use'};
+const KEYS={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump',KeyJ:'attack',KeyX:'attack',KeyE:'use',KeyM:'map'};
 export function createInput(){
   const keys=new Set(),touches=new Map(),pressed=new Set();
   const down=a=>[...keys].some(k=>KEYS[k]===a)||[...touches.values()].includes(a);

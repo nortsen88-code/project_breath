@@ -2,7 +2,7 @@ import{T}from'./world.js';
 // b: x = centre, y = feet
 export function moveBody(b,w,dt){
   b.vy=Math.min(b.vy+750*dt,360);
-  const hw=b.w/2,solid=t=>t===1||t===3;
+  const hw=b.w/2,solid=t=>t===1||t===3||t===4;
   let nx=b.x+b.vx*dt;
   const edge=nx+Math.sign(b.vx)*hw;
   if([1,b.h/2,b.h-1].some(o=>solid(w.at(edge,b.y-o))))nx=b.vx>0?Math.floor(edge/T)*T-hw-.01:(Math.floor(edge/T)+1)*T+hw+.01;
