@@ -10,3 +10,4 @@ button{width:62px;height:62px;border-radius:50%;border:1px solid #d8d2c255;backg
 button.on{background:#8fae5a66}
 @media (pointer:coarse){#touch{display:flex}}
 @media (pointer:coarse) and (orientation:portrait){#rotate{display:grid;place-items:center;position:fixed;inset:0;background:#07080a;z-index:9}}
+#mapbtn{position:fixed;z-index:2;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:48px;height:48px}
