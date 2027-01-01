@@ -2,6 +2,7 @@ import{loadAssets}from'./assets.js';
 import{createInput}from'./input.js';
 import{createWorld,roomAt,ROOMS,T}from'./world.js';
 import{createPlayer,updatePlayer}from'./player.js';
+import{animate}from'./anim.js';
 import{createCamera,updateCamera}from'./camera.js';
 import{updateCombat}from'./combat.js';
 import{createRenderer}from'./render.js';
@@ -24,6 +25,7 @@ const art=await loadAssets(),input=createInput(),cam=createCamera(),save=load();
 const flags=new Set(save.flags),seen=new Set(save.seen),world=createWorld(flags);
 let check=save.at||world.spawn,player=createPlayer(check),room=roomAt(check.x,check.y-1),time=0,last=performance.now(),acc=0,near,open=false,fade=0,pending=false;
 if(save.at)player.wake=.8;else say('SUBJECT Ø\nContainment status: ███████',4);
+animate(player,0);
 seen.add(room.id);
 addObjects(world);world.things.push(SEED);world.hazards[2].off='bud';resetFoes(world);let stride=0;
 const fx={stop:0,shake:0,flash:0,parts:[],rings:[],burst(x,y,c,n){while(n--)this.parts.push({x,y,c,vx:Math.random()*120-60,vy:-Math.random()*110,life:.5})}};
@@ -49,13 +51,14 @@ function step(dt){
   if(fx.stop>0){fx.stop-=dt;return}
   ambience(dt,flags.has('power'));
   time+=dt;fx.shake-=dt;fx.flash-=dt;fade-=dt;
-  if(player.hp<=0){player.dead+=dt;if(player.dead<1.1){input.flush();return}}
+  if(player.hp<=0){player.dead+=dt;if(player.dead<1.1){animate(player,dt);input.flush();return}}
   else{
     const land=player.land;updatePlayer(player,player.cast||player.morph>0?still:input,world,dt);if(updateAbilities(player,input,world,fx,dt)){draw.reset();persist()}updateObjects(world,player,input,fx,dt);
     if(player.land>land)fx.burst(player.x,player.y-2,'#8f8c88',8);
     if(player.ground&&Math.abs(player.vx)>20&&(stride-=dt)<0){stride=.25;sfx('step')}
   }
   if(player.hp>0&&!(player.morph>0)&&updateCombat(player,world,fx,time)){draw.reset();persist()}
+  animate(player,dt);
   const now=roomAt(player.x,player.y-1);
   const moved=now&&now!==room;
   if(moved){room=now;fade=.35;pending=true;if(!seen.has(room.id))say(room.name,3);seen.add(room.id);persist()}
@@ -65,7 +68,7 @@ function step(dt){
   updateCamera(cam,player,view,bounds(),dt,moved);
   for(const q of fx.parts){q.vy+=300*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt}
   fx.parts=fx.parts.filter(q=>q.life>0);
-  if(player.hp<=0&&player.dead>=1.1){player=createPlayer(check);player.wake=.9;resetFoes(world);room=roomAt(check.x,check.y-1);updateCamera(cam,player,view,bounds(),0,true);say('Again, you wake.',4)}
+  if(player.hp<=0&&player.dead>=1.1){player=createPlayer(check);player.wake=.9;animate(player,0);resetFoes(world);room=roomAt(check.x,check.y-1);updateCamera(cam,player,view,bounds(),0,true);say('Again, you wake.',4)}
   near=world.things.find(t=>Math.abs(t.x-player.x)<20&&Math.abs(t.y-player.y)<20);
   if(near&&!player.cast&&!(player.morph>0)&&input.hit('use'))use(near);
   document.querySelector('[data-a=use]').classList.toggle('near',!!near);
@@ -78,7 +81,7 @@ requestAnimationFrame(function loop(t){
   if(menu.open&&cv.dataset.drawn){requestAnimationFrame(loop);return}
   draw(view,cam,player,fx,time,room);cv.dataset.drawn=1;
   if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade*2.8})`;ctx.fillRect(0,0,view.w,view.h)}
-  drawUI(ctx,view,player,fx,near&&(matchMedia('(pointer:coarse)').matches?'Press Use':'Press E'),menu.open?0:frame);
+  drawUI(ctx,view,player,fx,near&&(matchMedia('(pointer:coarse)').matches?'Press Use':'Press '+input.label('use')),menu.open?0:frame);
   if(open)drawMap(ctx,view,seen,room,player,records());
   requestAnimationFrame(loop);
 });

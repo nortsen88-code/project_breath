@@ -10,7 +10,7 @@ export const NODES=[
 const near=(o,p,r)=>Math.hypot(o.x-p.x,o.y-p.y)<r;
 export const ABILITIES={pulse:{wind:.45,cooldown:4,radius:72,
   release(p,world,fx){
-    let changed=false;sfx('pulse');fx.shake=.25;fx.rings.push({x:p.x,y:p.y-14,t:0,r:this.radius});
+    let changed=false;p.burst=.25;sfx('pulse');fx.shake=.25;fx.rings.push({x:p.x,y:p.y-14,t:0,r:this.radius});
     fx.burst(p.x,p.y-14,'#e8e4cc',14);fx.burst(p.x,p.y-14,'#9bb05a',18);
     for(const e of world.cysts)if(e.hp>0&&near(e,p,this.radius)){
       e.hit=.2;
@@ -29,7 +29,7 @@ export function updateAbilities(p,input,world,fx,dt){
     p.morph-=dt;
     if(Math.random()<.5)fx.parts.push({x:p.x+Math.random()*40-20,y:p.y-14,c:'#9bb05a',vx:0,vy:-60,life:.35});
     if(p.morph<=0){world.set('pulse');ABILITIES.pulse.release(p,world,fx);changed=true;
-      say('Something under your ribs answers.\n'+(matchMedia('(pointer:coarse)').matches?'Tap Pulse':'Press K')+' while standing.',8)}
+      say('Something under your ribs answers.\n'+(matchMedia('(pointer:coarse)').matches?'Tap Pulse':'Press '+input.label('pulse'))+' while standing.',8)}
   }else if(p.cast){
     const a=ABILITIES[p.cast.id];
     if(p.inv>.7){p.cd[p.cast.id]=1;p.cast=null}

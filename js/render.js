@@ -1,6 +1,5 @@
 import{canvas,rng,box}from'./assets.js';
 import{T}from'./world.js';
-import{frameOf}from'./player.js';
 import{DECOR,bake,animate,fog}from'./decor.js';
 import{drawFoe}from'./enemy.js';
 import{drawObjects}from'./interact.js';
@@ -77,7 +76,7 @@ export function createRenderer(ctx,art,world){
     }
     for(const z of world.hazards){box(ctx,z.x-8,z.y-2,16,3,'#555a60');if(!f.has(z.off)&&live(z,time)){ctx.fillStyle=z.k==='steam'?'#c8d0d040':'#e8f4b0';for(let k=0;k<(z.k==='steam'?9:3);k++)ctx.fillRect(z.x-5+Math.random()*8,z.y-6-Math.random()*(z.k==='steam'?28:5),z.k==='steam'?5:1,z.k==='steam'?5:4)}}
     if(p.inv<=0||p.hp<=0||p.inv>.7||(time*16&1)){
-      const[an,n]=frameOf(p);ctx.save();ctx.translate(Math.round(p.x),Math.round(p.y));const q=p.cast?p.cast.t/.45:0;ctx.scale(p.dir*(1+q*.15),1-q*.12);
+      const[an,n]=p.anim?.frame||['idle',0];ctx.save();ctx.translate(Math.round(p.x),Math.round(p.y));ctx.scale(p.dir,1);
       ctx.drawImage(art['player/'+an],n*56,0,56,32,-28,-31,56,32);ctx.restore();
     }
     if(p.atk>0){ctx.strokeStyle='#e8f0d0';ctx.lineWidth=2;ctx.beginPath();const a=p.dir>0?0:Math.PI;ctx.arc(p.x+p.dir*5,p.y-13,17,a-1.1,a+1.1);ctx.stroke()}
