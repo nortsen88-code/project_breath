@@ -8,12 +8,13 @@ import{updateCombat}from'./combat.js';
 import{createRenderer}from'./render.js';
 import{drawMap}from'./map.js';
 import{sfx,ambience}from'./audio.js';
-import{resetFoes}from'./enemy.js';
+import{resetFoes,createMites}from'./enemy.js';
 import{addObjects,updateObjects}from'./interact.js';
 import{SEED,awaken,updateAbilities}from'./abilities.js';
 import{createMenu}from'./menu.js';
 import{load,store}from'./save.js';
 import{say,drawUI}from'./ui.js';
+import{NPCS,TRACES,talk}from'./npc.js';
 import{createOpening}from'./opening.js';
 const cv=document.getElementById('game'),ctx=cv.getContext('2d'),view={w:384,h:216};
 function resize(){
@@ -28,7 +29,7 @@ let check=save.at||world.spawn,player=createPlayer(check),room=roomAt(check.x,ch
 if(save.at)player.wake=.8;
 animate(player,0);
 seen.add(room.id);
-addObjects(world);world.things.push(SEED);world.hazards[2].off='bud';resetFoes(world);let stride=0;
+addObjects(world);world.mites=createMites();world.things.push(...NPCS.map(n=>({x:n.x,y:n.y,npc:n})),...TRACES);world.things.push(SEED);world.hazards[2].off='bud';resetFoes(world);let stride=0;
 const fx={stop:0,shake:0,flash:0,parts:[],rings:[],burst(x,y,c,n){while(n--)this.parts.push({x,y,c,vx:Math.random()*120-60,vy:-Math.random()*110,life:.5})}};
 const draw=createRenderer(ctx,art,world);
 updateCamera(cam,player,view,bounds(),0,true);
@@ -45,7 +46,8 @@ if(!save.at){player.wake=0;intro=createOpening({ctx,view,draw,player,fx,room,bou
 const still={down:()=>false,hit:()=>false};
 function use(t){
   sfx('use');
-  if(t.seed){if(flags.has('pulse'))say('The husk is empty. Still warm.');else{awaken(player);say('It beats in time with you.',2.4)}}
+  if(t.npc){say(talk(t.npc,flags),7);persist()}
+  else if(t.seed){if(flags.has('pulse'))say('The husk is empty. Still warm.');else{awaken(player);say('It beats in time with you.',2.4)}}
   else if(t.need&&!flags.has(t.need))say(t.off);
   else if(t.lever){if(!flags.has(t.lever)){world.set(t.lever);fx.shake=.5;say(t.msg);draw.reset();persist()}}
   else if(t.rec){flags.add('r'+t.x);say(t.rec,8);persist()}

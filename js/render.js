@@ -1,11 +1,12 @@
 import{canvas,rng,box}from'./assets.js';
 import{T}from'./world.js';
 import{DECOR,bake,animate,fog}from'./decor.js';
-import{drawFoe}from'./enemy.js';
+import{drawFoe,drawMites,isSpecial}from'./enemy.js';
 import{drawObjects}from'./interact.js';
 import{drawAbilities}from'./abilities.js';
 import{DISTRICTS}from'./districts.js';
 import{live}from'./combat.js';
+import{drawNpc}from'./npc.js';
 function glow(g,x,y,rad,col){const q=g.createRadialGradient(x,y,0,x,y,rad);q.addColorStop(0,col);q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(x-rad,y-rad,rad*2,rad*2)}
 const every=(a,b,step,f)=>{for(let i=a;i<b;i+=step)f(i)};
 const BG={ward:['#0b0d11','#171d1e'],obs:['#0d1216','#1a2528'],shaft:['#08090b','#1c1a18'],quarters:['#17120f','#2a211a'],riser:['#08090b','#12151a'],alcove:['#120c18','#241a2c'],gate:['#07060b','#1b1424']};
@@ -62,12 +63,15 @@ export function createRenderer(ctx,art,world){
     if(!f.has('hatch'))box(ctx,1392,240,96,10,'#8a6a40');
     for(const q of world.walls)if(!f.has(q.id)){for(let j=0;j<q.h;j++){box(ctx,q.x*T,(q.y+j)*T,q.w*T,16,q.pulse?'#5c3450':q.brk?'#4a443c':'#47555c');box(ctx,q.x*T+6+j%3*6,(q.y+j)*T+2,2,12,'#17151c')}}
     for(const t of world.things){
+      if(t.npc)drawNpc(ctx,art,t,p,time);
       if(t.lever){box(ctx,t.x-4,t.y-12,9,12,'#50545a');box(ctx,t.x-1,t.y-(f.has(t.lever)?5:17),3,8,f.has(t.lever)?'#8fae5a':'#c23b3b')}
       if(t.rec){box(ctx,t.x-5,t.y-9,10,9,'#393d42');box(ctx,t.x-3,t.y-7,6,4,f.has('r'+t.x)?'#55585c':Math.sin(time*5)>0?'#c4f070':'#6a8a3a')}
     }
     if(room.id==='obs')every(1300,2220,105,i=>{box(ctx,i,150,30,20,'#33383c');box(ctx,i+3,153,24,14,'#0c1a14');for(let k=0;k<22;k+=2)box(ctx,i+4+k,160+Math.round(Math.sin(k+time*6+i)*3),2,1,'#8fd070','#0000','#0000')});
     if(room.id==='shaft')every(140,800,220,j=>{ctx.save();ctx.translate(2460,j);ctx.rotate(time*2);for(let k=0;k<4;k++){ctx.rotate(Math.PI/2);box(ctx,3,-4,30,9,'#3c3630')}ctx.restore()});
+    drawMites(ctx,world.mites,time);
     for(const e of world.cysts){
+      if(e.hp<=0&&isSpecial(e)){e.frame=6;drawFoe(ctx,art,e);continue}
       if(e.hp<=0){box(ctx,e.x-9,e.y-2,18,2,'#4b5a34');continue}
       if(e.type){drawFoe(ctx,art,e);continue}
       const s=Math.round(Math.sin(time*3+e.home));
@@ -86,7 +90,7 @@ export function createRenderer(ctx,art,world){
     // lighting
     const lights=[[p.x,p.y-14,75]];
     every(x0+90,x0+w,190,i=>every(y0+150,y0+h,200,j=>lights.push([i,j,85])));
-    for(const t of world.things)if(t.rec||t.lever)lights.push([t.x,t.y-10,40]);
+    for(const t of world.things)if(t.rec||t.lever||t.npc)lights.push([t.x,t.y-10,40]);
     for(const e of world.cysts)if(e.type&&e.hp>0)lights.push([e.x,e.y-14,34]);
     l.globalCompositeOperation='source-over';l.clearRect(0,0,480,288);l.fillStyle=room.id==='quarters'?'#0a060488':'#04050aa8';l.fillRect(0,0,480,288);
     l.globalCompositeOperation='destination-out';for(const[x,y,s]of lights)glow(l,x-cx,y-cy,s*((x+y)%7<2&&Math.sin(time*31+x)>.85?.6:1),'#000d');

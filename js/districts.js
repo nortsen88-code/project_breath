@@ -46,5 +46,5 @@ export const THINGS=[
  lever(3220,1104,'gatelift','A lift hatch opens beneath the Lower Gate.'),rec(2900,1104,'Guard log: "Nothing gets below the Gate. Nothing comes up either. Orders."'),
  say(2400,1696,'Floor indicator: FOUNDATION, level 1. Below it, forty unlit buttons.')];
 // [x, floor y, hp, kind]
-export const FOES=[[620,528,3,'stalker'],[1000,528,3,'crawler'],[900,816,3,'stalker'],[1900,432,3,'crawler'],[800,1200,3,'crawler'],[1750,1200,3,'stalker'],[1950,1200,3,'crawler'],[1850,1696,4,'stalker'],[1450,1696,3,'crawler'],[500,1696,5],[960,1696,3,'stalker'],[2940,1104,4,'stalker'],[450,1200,4]];
+export const FOES=[[620,528,3,'stalker'],[1000,528,3,'crawler'],[900,816,3,'stalker'],[1900,432,3,'crawler'],[800,1200,3,'crawler'],[1750,1200,3,'stalker'],[1950,1200,3,'crawler'],[1850,1696,4,'stalker'],[1450,1696,3,'crawler'],[500,1696,5],[960,1696,3,'stalker'],[2940,1104,4,'stalker'],[450,1200,4],[800,528,2,'watcher'],[1620,1200,3,'burrower'],[2870,1104,4,'sentinel'],[320,1200,4,'specimen']];
 export const STEAM=[{x:1550,y:432,k:'spark',o:.4},{x:1660,y:1200,k:'steam',o:1},{x:1750,y:1696,k:'steam',o:.2},{x:2000,y:1696,k:'spark',o:1.5}];
