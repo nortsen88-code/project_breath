@@ -1,4 +1,5 @@
 import{DISTRICTS,DOORS,CLIMBS,LEDGES,WALLS,NEW_LINKS,THINGS,FOES,STEAM}from'./districts.js';
+import{SEALS}from'./gate.js';
 export const T=16,W=208,H=108;
 const room=(id,name,x,y,w,h)=>({id,name,x,y,w,h});
 export const ROOMS=[room('ward','Containment Ward',0,0,80,18),room('obs','Observation Wing',80,0,60,18),room('shaft','Maintenance Shafts',140,0,28,54),room('quarters','Personnel Quarters',80,36,60,18),room('riser','Service Riser',84,18,10,18),room('alcove','Specimen Alcove',168,18,20,18),room('gate','The Lower Gate',168,36,40,18),...DISTRICTS];
@@ -42,7 +43,7 @@ export function createWorld(flags){
     smash(x,y){const w=walls.find(w=>w.brk&&y>=w.y*T&&y<(w.y+w.h)*T&&x>=w.x*T-2&&x<(w.x+w.w)*T+2&&!flags.has(w.id));if(w)set(w.id);return w},
     cysts:[foe(575,240,3),foe(700,144,3),foe(1090,240,4),foe(1680,240,3,60),foe(2060,240,3,40),foe(2464,480,3,50),foe(1860,816,3,90),foe(2848,528,5),...more],
     hazards:[{x:896,y:240,k:'spark',o:0},{x:2336,y:624,k:'steam',o:.8},{x:2464,y:384,k:'steam',o:1.9},{x:2050,y:816,k:'spark',o:1},...STEAM],
-    things:[...THINGS,
+    things:[...THINGS,...SEALS.map(s=>({x:s.x,y:s.y,seal:s})),
       {x:170,y:240,text:'The glass broke outward.'},
       {x:312,y:240,rec:'Terminal 04: "...Ø shows no response to stimulus. Correction. It waited until we looked away."'},
       {x:728,y:144,lever:'door',msg:'Somewhere to the right, a seal releases.'},
@@ -54,6 +55,6 @@ export function createWorld(flags){
       {x:1950,y:816,rec:'Note on a bunk: "Saved you the top one. Call your mum on Sunday."'},
       {x:2150,y:816,rec:'Voice memo: "They said drill. Drills don\'t lock the lifts."'},
       {x:2928,y:528,rec:'Specimen card: "Culture 7 grows toward whoever is speaking."'},
-      {x:3180,y:816,text:'Through the slit: lights, far below, going on one floor at a time.'},
-      {x:3230,y:816,text:'Two seal sockets, both empty. The gate will not move. Not yet.'}]};
+      {x:3180,y:816,text:'Through the slit: lights, far below, going on one floor at a time.',opened:'Over the rail: lights, far below, still going on one floor at a time.'},
+      {x:3230,y:816,gate:1,text:'Two seal sockets, both empty. The gate will not move. Not yet.'}]};
 }

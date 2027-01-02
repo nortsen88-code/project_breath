@@ -1,6 +1,7 @@
 // Biological adaptations. Add an entry to ABILITIES (and a key in input.js) for a new one.
 import{sfx}from'./audio.js';
 import{say}from'./ui.js';
+import{drawGate}from'./gate.js';
 import{PULSE_NODES}from'./districts.js';
 export const SEED={x:2885,y:528,seed:1};
 export const NODES=[
@@ -42,6 +43,7 @@ export function drawAbilities(g,world,p,time,fx){
   const f=world.flags,r=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
   const orb=(c,x,y,a,b=a)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
   const ring=(x,y,rad,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.283,d=rad+Math.sin(a*7+time*18)*2;g.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}g.stroke()};
+  drawGate(g,f,time);
   const beat=Math.sin(time*2.4),{x,y}=SEED;
   r('#3c2c48',x-1,y-48,2,30);orb(f.has('pulse')?'#3c2c48':'#5c4468',x,y-13,8,11+beat);
   if(!f.has('pulse')){orb('#9bb05a66',x,y-13,5+beat);orb('#e8e4cc',x,y-13,2)}

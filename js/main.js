@@ -6,6 +6,7 @@ import{animate}from'./anim.js';
 import{createCamera,updateCamera}from'./camera.js';
 import{updateCombat}from'./combat.js';
 import{createRenderer}from'./render.js';
+import{useGate}from'./gate.js';
 import{drawMap,notice}from'./map.js';
 import{sfx,ambience}from'./audio.js';
 import{resetFoes,createMites}from'./enemy.js';
@@ -51,7 +52,9 @@ function use(t){
   else if(t.need&&!flags.has(t.need))say(t.off);
   else if(t.lever){if(!flags.has(t.lever)){world.set(t.lever);fx.shake=.5;say(t.msg);draw.reset();persist()}}
   else if(t.rec){const fresh=!flags.has('r'+t.x);flags.add('r'+t.x);say(t.rec+(fresh?'\nRecord filed. Reread it under Pause > Records.':''),8);persist()}
-  else say(t.text,7);
+  else if(t.seal){flags.add(t.seal.id);say(t.seal.msg);persist()}
+  else if(t.gate){say(useGate(flags,fx),8);persist()}
+  else say(flags.has('lowergate')&&t.opened||t.text,7);
 }
 function step(dt){
   if(menu.open){input.flush();return}
@@ -79,7 +82,7 @@ function step(dt){
   for(const q of fx.parts){q.vy+=300*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt}
   fx.parts=fx.parts.filter(q=>q.life>0);
   if(player.hp<=0&&player.dead>=1.1){player=createPlayer(check);player.wake=.9;animate(player,0);resetFoes(world);room=roomAt(check.x,check.y-1);updateCamera(cam,player,view,bounds(),0,true);say('Again, you wake.',4)}
-  near=world.things.find(t=>Math.abs(t.x-player.x)<20&&Math.abs(t.y-player.y)<20);
+  near=world.things.find(t=>!(t.seal&&flags.has(t.seal.id))&&Math.abs(t.x-player.x)<20&&Math.abs(t.y-player.y)<20);
   if(near&&!player.cast&&!(player.morph>0)&&input.hit('use'))use(near);
   if(player.hp>0&&notice(world,player,near))persist();
   document.querySelector('[data-a=use]').classList.toggle('near',!!near);

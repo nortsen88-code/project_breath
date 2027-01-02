@@ -9,7 +9,7 @@ export function notice(world,p,near){
 }
 function markers(world,seen){
   const f=world.flags,out=[],add=(type,o,x,y,done)=>{if((done||f.has(key(o)))&&seen.has(roomAt(x,y)?.id))out.push({type,x,y,done})};
-  for(const t of world.things){const k=kind(t);if(k)add(k==='gate'?'seal':k,t,t.x,t.y-1,k==='rec'?f.has('r'+t.x):k==='use'&&f.has(t.seed?'pulse':t.lever))}
+  for(const t of world.things){const k=kind(t);if(k)add(k==='gate'?'seal':k,t,t.x,t.y-1,k==='gate'?f.has('lowergate'):k==='rec'?f.has('r'+t.x):k==='use'&&f.has(t.seed?'pulse':t.lever))}
   for(const w of world.walls)if(w.pulse)add('seal',w,(w.x+w.w/2)*T,(w.y+w.h/2)*T,f.has(w.id));
   return out;
 }
