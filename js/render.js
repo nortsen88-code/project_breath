@@ -55,7 +55,8 @@ export function createRenderer(ctx,art,world){
     const c=cache[room.id]||=build(room);
     ctx.imageSmoothingEnabled=false;ctx.fillStyle='#050607';ctx.fillRect(0,0,view.w,view.h);
     ctx.save();ctx.translate(-cx,-cy);
-    const bx=x0+Math.round((cx-x0)*(w>view.w?.35:0)),by=y0+Math.round((cy-y0)*.35);ctx.drawImage(c.back,bx,by);const d=NEW[room.id],like=d?.like||room.id;animate(ctx,art,like,bx,by,time);d?.anim?.(ctx,bx,by,time);
+    const bx=x0+Math.round((cx-x0)*(w>view.w?.35:0)),by=y0+Math.round((cy-y0)*.35);ctx.drawImage(c.back,bx,by);const d=NEW[room.id],like=d?.like||room.id;const on=room.id==='ward'||world.flags.has('power'); // the ward runs on its own supply
+    animate(ctx,art,like,bx,by,time,on);d?.anim?.(ctx,bx,by,on||room.id!=='lift'&&room.id!=='hall'?time:0);
     ctx.drawImage(c.front,x0,y0);
     // doors, hatch, breakables
     const f=world.flags;
@@ -68,7 +69,7 @@ export function createRenderer(ctx,art,world){
       if(t.rec){box(ctx,t.x-5,t.y-9,10,9,'#393d42');box(ctx,t.x-3,t.y-7,6,4,f.has('r'+t.x)?'#55585c':Math.sin(time*5)>0?'#c4f070':'#6a8a3a')}
     }
     if(room.id==='obs')every(1300,2220,105,i=>{box(ctx,i,150,30,20,'#33383c');box(ctx,i+3,153,24,14,'#0c1a14');for(let k=0;k<22;k+=2)box(ctx,i+4+k,160+Math.round(Math.sin(k+time*6+i)*3),2,1,'#8fd070','#0000','#0000')});
-    if(room.id==='shaft')every(140,800,220,j=>{ctx.save();ctx.translate(2460,j);ctx.rotate(time*2);for(let k=0;k<4;k++){ctx.rotate(Math.PI/2);box(ctx,3,-4,30,9,'#3c3630')}ctx.restore()});
+    if(room.id==='shaft')every(140,800,220,j=>{ctx.save();ctx.translate(2460,j);ctx.rotate(on?time*2:0);for(let k=0;k<4;k++){ctx.rotate(Math.PI/2);box(ctx,3,-4,30,9,'#3c3630')}ctx.restore()});
     drawMites(ctx,world.mites,time);
     for(const e of world.cysts){
       if(e.hp<=0&&isSpecial(e)){e.frame=6;drawFoe(ctx,art,e);continue}
@@ -92,8 +93,8 @@ export function createRenderer(ctx,art,world){
     every(x0+90,x0+w,190,i=>every(y0+150,y0+h,200,j=>lights.push([i,j,85])));
     for(const t of world.things)if(t.rec||t.lever||t.npc)lights.push([t.x,t.y-10,40]);
     for(const e of world.cysts)if(e.type&&e.hp>0)lights.push([e.x,e.y-14,34]);
-    l.globalCompositeOperation='source-over';l.clearRect(0,0,480,288);l.fillStyle=room.id==='quarters'?'#0a060488':'#04050aa8';l.fillRect(0,0,480,288);
-    l.globalCompositeOperation='destination-out';for(const[x,y,s]of lights)glow(l,x-cx,y-cy,s*((x+y)%7<2&&Math.sin(time*31+x)>.85?.6:1),'#000d');
+    l.globalCompositeOperation='source-over';l.clearRect(0,0,480,288);const lit=room.id!=='ward'&&world.flags.has('power');l.fillStyle=room.id==='quarters'?(lit?'#0a060438':'#0a060488'):lit?'#04050a48':'#04050aa8';l.fillRect(0,0,480,288);
+    l.globalCompositeOperation='destination-out';for(const[x,y,s]of lights)glow(l,x-cx,y-cy,s*(lit&&s===85?1.6:1)*((x+y)%7<2&&Math.sin(time*31+x)>.85?.6:1),'#000d');
     ctx.drawImage(lc,0,0);
     ctx.globalCompositeOperation='lighter';
     const tint={ward:'#5a803028',obs:'#30708028',shaft:'#80502022',quarters:'#a0702030',riser:'#30507022',alcove:'#70308040',gate:'#60309038'}[room.id]||d.tint+'28';

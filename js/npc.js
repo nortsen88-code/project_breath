@@ -1,5 +1,5 @@
 // Foundation population. An NPC is an ordinary world "thing"; what has been heard is kept in the save flags.
-// talk: [required flag or '', lines]. The last entry whose flag is set wins.
+// talk: [required flag or '', lines]. Each unlocked entry is heard once, in order; then the latest repeats.
 export const NPCS=[
  {id:'vale',row:0,x:200,y:528,prop:'tank',name:'DR. OREN VALE · Medical research',talk:[
   ['',['"Stop there. Please. I took your readings for months. You never once looked at me."','"I measured what they asked me to measure. Nobody told me what it was for."']],
@@ -13,7 +13,7 @@ export const NPCS=[
   ['',['"Hands where I can see them. My orders say nothing leaves through the Gate."','"They don\'t say what you are. Nobody has answered this radio, so the orders stand."']],
   ['gatelift',['"You opened the lift. I should stop you. I\'m no longer sure who I\'d be doing it for."']]]},
  {id:'kessler',row:3,x:2330,y:816,prop:'machine',name:'BRAM KESSLER · Electrical maintenance',talk:[
-  ['',['"Don\'t care what you are. Can you reach a breaker? The one beside me is stuck."','"Service ledges go where your badge wouldn\'t. That\'s the job."']],
+  ['',['"Don\'t care what you are. See that breaker beside me? It feeds the consoles upstairs."','"Service ledges go where your badge wouldn\'t. That\'s the job."']],
   ['power',['"Lights. Good. Half of what just woke up isn\'t on my drawings."']],
   ['furnace',['"You found the hatch past the boiler. I slept down there. Once."']]]},
  {id:'ortiz',row:4,x:3056,y:528,prop:'locker',name:'SAL ORTIZ · Mess steward, scavenger',talk:[
@@ -34,8 +34,10 @@ export function drawNpc(g,art,t,p,time){
   g.drawImage(art['npc/npcs'],((time*1.6+n.row*.4)&1)*24,n.row*32,24,32,-12,-31,24,32);g.restore();
 }
 export function talk(n,flags){
-  const k=n.talk.findLastIndex(([f])=>!f||flags.has(f)),lines=n.talk[k][1];
-  let i=0;while(i<lines.length-1&&flags.has(`n:${n.id}:${k}:${i}`))i++;
-  flags.add(`n:${n.id}:${k}:${i}`);
-  return n.name+'\n'+lines[i];
+  const open=n.talk.map(([f,lines],k)=>({f,lines,k})).filter(e=>!e.f||flags.has(e.f));
+  const key=(e,i)=>`n:${n.id}:${e.k}:${i}`;
+  const e=open.find(e=>!flags.has(key(e,e.lines.length-1)))||open.at(-1);
+  let i=0;while(i<e.lines.length-1&&flags.has(key(e,i)))i++;
+  flags.add(key(e,i));
+  return n.name+'\n'+e.lines[i];
 }

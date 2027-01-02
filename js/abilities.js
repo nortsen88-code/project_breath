@@ -49,7 +49,9 @@ export function drawAbilities(g,world,p,time,fx){
     const on=f.has(n.id);
     orb('#5c4468',n.x,n.y-3,7,4);orb(on?'#e8e4cc':'#6a7a48',n.x,n.y-6,on?3:2);
     if(!on)continue;
-    for(let i=-2;i<=2;i++){orb('#9bb05a',n.x+i*5,n.y-8-(2-Math.abs(i))*3+beat,2,5);r('#9bb05a88',n.x+i*22,n.y-1-(n.id==='veins'?0:i&1),18,1)}
+    if(n.id==='veins')for(let i=170;i<n.x-44;i+=14)r((i/14+time*3|0)%5?'#9bb05a':'#e8f4b0',i,n.y-2-(i%3===0),13,2); // pulses toward the pod // back to the pod
+    const lean=n.id==='bloom'?Math.sign(p.x-n.x)*4:0; // the bud opens toward Subject Ø
+    for(let i=-2;i<=2;i++){orb('#9bb05a',n.x+lean+i*5,n.y-8-(2-Math.abs(i))*3+beat,2,5);r('#9bb05a88',n.x+i*22,n.y-1-(n.id==='veins'?0:i&1),18,1)}
     if(n.id==='bud')orb('#4e3a5c',n.x,n.y-3,12,6);
   }
   const cx=p.x+p.dir,cy=p.y-16;

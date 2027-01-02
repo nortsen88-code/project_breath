@@ -23,15 +23,18 @@ export function createWorld(flags){
   DOORS.forEach(a=>fill(...a,0));CLIMBS.forEach(([x,lo,hi,w])=>fill(x,hi,w,lo-hi,0));
   const apply=id=>{
     const w=walls.find(w=>w.id===id);if(w)fill(w.x,w.y,w.w,w.h,0);
+    if(id==='vault')fill(85,38,1,13,0);
     if(id==='door')fill(78,11,1,4,0);
     if(id==='hatch'){fill(87,15,6,3,0);fill(87,17,3,1,2)}
   };
-  walls.forEach(w=>fill(w.x,w.y,w.w,w.h,4));fill(78,11,1,4,3);fill(87,15,6,3,3);
+  walls.forEach(w=>fill(w.x,w.y,w.w,w.h,4));fill(78,11,1,4,3);fill(87,15,6,3,3);fill(85,38,1,13,3); // 3 = solid, drawn by its own sprite (doors, shutter)
   flags.forEach(apply);ledges();
   const set=id=>{flags.add(id);apply(id);ledges()};
   const foe=(x,y,hp,range=0)=>({id:'e'+x+'_'+y,home:x,x,y,hp:flags.has('e'+x+'_'+y)?0:hp,range});
   const more=FOES.map(([x,y,hp,kind])=>({...foe(x,y,hp),kind}));
   return{map,flags,walls,set,spawn:{x:140,y:240},
+    // saves made while the shutter was passable may sit inside it
+    unstick(p){return !flags.has('vault')&&p.x>1356&&p.x<1380&&p.y>608&&p.y<=816?{x:p.x<1368?1350:1386,y:p.y}:p},
     at(x,y){return map[Math.floor(y/T)]?.[Math.floor(x/T)]??1},
     smash(x,y){const w=walls.find(w=>w.brk&&y>=w.y*T&&y<(w.y+w.h)*T&&x>=w.x*T-2&&x<(w.x+w.w)*T+2&&!flags.has(w.id));if(w)set(w.id);return w},
     cysts:[foe(575,240,3),foe(700,144,3),foe(1090,240,4),foe(1680,240,3,60),foe(2060,240,3,40),foe(2464,480,3,50),foe(1860,816,3,90),foe(2848,528,5),...more],

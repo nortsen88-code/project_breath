@@ -25,7 +25,7 @@ function resize(){
 addEventListener('resize',resize);resize();
 const art=await loadAssets(),input=createInput(),cam=createCamera(),save=load();
 const flags=new Set(save.flags),seen=new Set(save.seen),world=createWorld(flags);
-let check=save.at||world.spawn,player=createPlayer(check),room=roomAt(check.x,check.y-1),time=0,last=performance.now(),acc=0,near,open=false,fade=0,pending=false;
+let check=world.unstick(save.at||world.spawn),player=createPlayer(check),room=roomAt(check.x,check.y-1),time=0,last=performance.now(),acc=0,near,open=false,fade=0,pending=false;
 if(save.at)player.wake=.8;
 animate(player,0);
 seen.add(room.id);

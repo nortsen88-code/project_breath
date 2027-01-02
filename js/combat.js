@@ -19,11 +19,12 @@ export function updateCombat(p,world,fx,time){
   if(p.atk>0&&!p.aim){const x=p.x+p.dir*14;if(world.at(x,p.y-13)===4&&world.smash(x,p.y-13)){changed=true;fx.shake=.35;fx.burst(x,p.y-13,'#8f8c88',40)}}
   for(const c of world.cysts){
     if(c.hp<=0)continue;
-    c.hit=(c.hit||0)-1/60;if(c.type)updateFoe(c,p,world,fx,1/60);else c.x=c.home+Math.sin(time*.9)*c.range;
+    c.hit=(c.hit||0)-1/60;c.steady=(c.steady||0)-1/60;if(c.type)updateFoe(c,p,world,fx,1/60);else c.x=c.home+Math.sin(time*.9)*c.range;
     const guard=c.type==='sentinel'&&c.state==='patrol'&&!p.aim&&(p.x-c.x)*c.dir>0;
     if(guard&&p.atk>0&&c.seen!==p.swing&&reaches(p,c,world)){c.seen=p.swing;sfx('clank');fx.burst(c.x+c.dir*10,c.y-20,'#e8f4b0',5)}
     if(!c.hidden&&p.atk>0&&c.seen!==p.swing&&reaches(p,c,world)){
-      c.seen=p.swing;c.hp--;c.hit=.15;fx.stop=.06;sfx('hit');fx.burst(c.x,c.y-14,'#f0ffd0',6);if(c.type){c.kick=p.aim?0:p.dir*190;if(c.state!=='strike'){c.state='stun';c.t=0}}fx.shake=.1;fx.burst(c.x,c.y-8,'#a8c860',c.hp?8:26);
+      c.seen=p.swing;c.hp--;c.hit=.15;fx.stop=.06;sfx('hit');fx.burst(c.x,c.y-14,'#f0ffd0',6);if(c.type){c.kick=p.aim?0:p.dir*190;// a hit interrupts, then the foe keeps its footing for c.poise seconds (a Pulse stun can still be cut short)
+        if(c.state!=='strike'&&(!(c.steady>0)||c.state==='stun'&&c.t<0)){c.state='stun';c.t=0;c.steady=c.poise||0}}fx.shake=.1;fx.burst(c.x,c.y-8,'#a8c860',c.hp?8:26);
       // pogo: only a landed downward hit in the air bounces
       if(p.aim>0&&!p.ground){p.vy=-250;p.bounce=true;p.pogo=.15;p.jt=1;fx.stop=.08;fx.burst(p.x,p.y+4,'#e8f0d0',6)}
       if(!c.hp){world.set(c.id);changed=true}

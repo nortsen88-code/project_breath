@@ -10,13 +10,13 @@ gate:'machine 30 168;pipes 110 30;pipes 110 126;lamp 160 50;machine 220 168;vent
 export const DECOR=Object.fromEntries(Object.entries(D).map(([k,v])=>[k,v.split(';').map(s=>{const[n,x,y]=s.split(' ');return{n,x:+x,y:+y}})]));
 export function bake(g,art,id){for(const d of DECOR[id]){const i=art['props/'+d.n];if(i&&d.n!=='growth')g.drawImage(i,d.x,d.y)}}
 const px=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)};
-export function animate(g,art,id,ox,oy,t){
+export function animate(g,art,id,ox,oy,t,on){ // on: facility power; without it screens and rotors are dead
   for(const d of DECOR[id]){
     const x=ox+d.x,y=oy+d.y,k=d.x*7+d.y;
-    if(d.n==='vent')g.drawImage(art['props/fan'],((t*9+k)%4|0)*24,0,24,24,x+2,y+2,24,24);
+    if(d.n==='vent')g.drawImage(art['props/fan'],(((on?t*9:0)+k)%4|0)*24,0,24,24,x+2,y+2,24,24);
     if(d.n==='growth'){const s=Math.sin(t*2+k)>.4?1:0;g.drawImage(art['props/growth'],x-s,y-s,32+s*2,24+s)}
-    if(d.n==='console'&&Math.sin(t*23+k)<.96)for(let i=0;i<12;i++){px(g,'#8fd070',x+6+i,y+8+Math.round(Math.sin(i+t*6+k)*3),1,1);px(g,'#4f8a70',x+23,y+4+i%5*2,2+(i*5+(t*3|0))%9,1)}
-    if(d.n==='machine'){const a=t*2+k;for(let i=0;i<4;i++){const b=a+i*Math.PI/2;for(let r=2;r<11;r+=2)px(g,'#8a745c',x+17+Math.cos(b)*r,y+27+Math.sin(b)*r,2,2)}px(g,(t*2+k)%2<1?'#c4f070':'#3f5a36',x+42,y+38,3,2)}
+    if(on&&d.n==='console'&&Math.sin(t*23+k)<.96)for(let i=0;i<12;i++){px(g,'#8fd070',x+6+i,y+8+Math.round(Math.sin(i+t*6+k)*3),1,1);px(g,'#4f8a70',x+23,y+4+i%5*2,2+(i*5+(t*3|0))%9,1)}
+    if(d.n==='machine'){const a=(on?t*2:0)+k;for(let i=0;i<4;i++){const b=a+i*Math.PI/2;for(let r=2;r<11;r+=2)px(g,'#8a745c',x+17+Math.cos(b)*r,y+27+Math.sin(b)*r,2,2)}px(g,on&&(t*2+k)%2<1?'#c4f070':'#3f5a36',x+42,y+38,3,2)}
     if(d.n==='lamp'){const on=Math.sin(t*3+k)>0;px(g,'#17151c',x,y,8,7);px(g,on?'#e0524a':'#58272a',x+2,y+2,4,3);if(on)px(g,'#e0524a28',x-5,y-4,18,15)}
     if(d.n==='arc'&&(t+k)%3.7<.18){let ay=y;for(let i=0;i<14;i++){px(g,'#e8f4b0',x+i*2,ay,2,2);ay+=Math.random()*6-3|0}}
   }
