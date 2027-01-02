@@ -29,9 +29,11 @@ export const LEDGES=[[102,30,6],[118,30,6],[160,69,6],[30,27,10],[62,27,10],[30,
  [100,103,8],[110,100,8],[100,97,8],[112,94,14],[130,91,8],[14,103,8],[56,100,8],[62,97,8],[50,94,10],
  ...Array.from({length:16},(_,i)=>[[155,148,142,150][i%4],103-i*3,8])];
 const W=(id,x,y,w,h,kind)=>({id,x,y,w,h,[kind]:1});
-export const WALLS=[W('medlift',48,15,4,5),W('memA',40,33,4,3,'pulse'),W('decon',138,23,2,4),W('mess',186,29,2,4,'brk'),W('vaultA',8,47,2,4,'brk'),W('memC',10,71,2,4,'pulse'),
+export const WALLS=[W('medlift',48,15,4,5),W('cradleseal',30,75,4,2,'pulse'),W('memA',40,33,4,3,'pulse'),W('decon',138,23,2,4),W('mess',186,29,2,4,'brk'),W('vaultA',8,47,2,4,'brk'),W('memC',10,71,2,4,'pulse'),
  W('furnace',90,75,4,5),W('memB',79,102,2,4,'pulse'),W('power',157,51,5,5),W('gatelift',174,51,4,9)];
 export const PULSE_NODES=[['memA',700,528],['memC',248,1200],['memB',1312,1696]].map(([id,x,y])=>({id,x,y,msg:'The membrane recoils and parts.'}));
+// the only other way into The Cradle: a membrane over the Storage shaft
+PULSE_NODES.push({id:'cradleseal',x:556,y:1200,msg:'The seal draws back. Below, The Cradle is open.'});
 export const NEW_LINKS='ward-med med-riser med-arch arch-quarters arch-storage riser-decon decon-shaft alcove-mess quarters-waste storage-waste shaft-lift waste-lift waste-hall lift-hall hall-cradle storage-cradle lift-check check-gate'.split(' ').map(s=>s.split('-'));
 const say=(x,y,text)=>({x,y,text}),rec=(x,y,rec)=>({x,y,rec}),lever=(x,y,lever,msg)=>({x,y,lever,msg});
 export const THINGS=[
@@ -39,7 +41,7 @@ export const THINGS=[
  rec(420,816,'Index card: "Projects 1 to 6 discontinued. See Cradle."'),say(700,816,'A desk lamp, a cold mug, a half-written resignation.'),rec(64,816,'Private file: "It is not learning from us. It is remembering."'),
  lever(2170,432,'decon','The far seal unlocks onto the shafts.'),say(1650,432,'Bootprints walk into the showers. None walk out.'),
  say(3100,528,'The kettle is faintly warm.'),rec(3200,528,'Rota scrawl: "Whoever is still here, Thursdays are mine. I will be back."'),
- rec(100,1200,'Sealed label: "Donor material. Source: Ø. Quantity: more than one body allows."'),say(600,1200,'One tank is open from the inside.'),
+ rec(100,1200,'Sealed label: "Donor material. Source: Ø. Quantity: more than one body allows."'),say(556,1200,'A membrane seals the shaft down to THE CRADLE. It flutters with your heartbeat, as if waiting for a stronger one.'),say(600,1200,'One tank is open from the inside.'),
  say(1500,1200,'Someone has sorted scrap into neat piles, recently.'),rec(2080,1200,'Work order: "Incinerator full. Use the lower one. Do not look in."'),
  lever(1600,1696,'furnace','A service hatch opens up to Waste Processing.'),say(2100,1696,'A bedroll behind the boiler. Still shaped like someone.'),
  rec(640,1696,'Plate on the vessel: "CRADLE. Occupancy: 1." The glass is split.'),say(300,1696,'Chalk tally marks. Hundreds, in a small hand.'),

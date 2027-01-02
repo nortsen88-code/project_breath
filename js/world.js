@@ -34,7 +34,10 @@ export function createWorld(flags){
   const more=FOES.map(([x,y,hp,kind])=>({...foe(x,y,hp),kind}));
   return{map,flags,walls,set,spawn:{x:140,y:240},
     // saves made while the shutter was passable may sit inside it
-    unstick(p){return !flags.has('vault')&&p.x>1356&&p.x<1380&&p.y>608&&p.y<=816?{x:p.x<1368?1350:1386,y:p.y}:p},
+    unstick(p){
+      // older saves: never load inside the Cradle seal, or shut in below it without Pulse
+      if(!flags.has('cradleseal')&&p.x<1280&&(p.x>476&&p.x<548&&p.y>1200&&p.y<=1248||!flags.has('pulse')&&!flags.has('memB')&&p.y>1248&&p.y<=1728))return{x:580,y:1200};
+      return !flags.has('vault')&&p.x>1356&&p.x<1380&&p.y>608&&p.y<=816?{x:p.x<1368?1350:1386,y:p.y}:p},
     at(x,y){return map[Math.floor(y/T)]?.[Math.floor(x/T)]??1},
     smash(x,y){const w=walls.find(w=>w.brk&&y>=w.y*T&&y<(w.y+w.h)*T&&x>=w.x*T-2&&x<(w.x+w.w)*T+2&&!flags.has(w.id));if(w)set(w.id);return w},
     cysts:[foe(575,240,3),foe(700,144,3),foe(1090,240,4),foe(1680,240,3,60),foe(2060,240,3,40),foe(2464,480,3,50),foe(1860,816,3,90),foe(2848,528,5),...more],

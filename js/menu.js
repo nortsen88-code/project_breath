@@ -6,7 +6,8 @@ export function createMenu(input,info){
   let open=false,wait=null,note='',swallow;
   const b=(go,text,cls='')=>`<button data-go="${go}" class="${cls}">${text}</button>`,row=(a,c)=>`<dt>${a}</dt><dd>${c}</dd>`;
   const VIEWS={
-    main:['Paused',()=>b('resume','Resume')+b('controls','Controls')+b('audio','Audio settings')+b('save','Save management')],
+    main:['Paused',()=>b('resume','Resume')+b('records','Records')+b('controls','Controls')+b('audio','Audio settings')+b('save','Save management')],
+    records:['Records',()=>{const{files}=info();return b('main','Back')+(files.map(r=>`<h3>File ${r.n} · ${r.room}</h3><p>${r.text}</p>`).join('')||'<p>No records filed yet.</p>')}],
     controls:['Controls',()=>Object.entries(ACTIONS).map(([a,n])=>`<div class="bind"><span>${n}</span>${keys.get(a).map((c,i)=>`<button data-bind="${a}:${i}" aria-label="${n}, key ${i+1}: ${keys.name(c)}" class="${wait===a+':'+i?'wait':''}">${wait===a+':'+i?'Press…':keys.name(c)}</button>`).join('')}</div>`).join('')+`<p role="status">${wait?'Waiting for a key. Esc cancels, Delete clears.':note||'Select a key to change it. Esc always pauses; V is audio level.'}</p>`+(matchMedia('(pointer:coarse)').matches?'<p>Touch: ◀ ▶ move, ▲ ▼ aim. ▼ + Jump drops through ledges. Jump, Strike, Use and Pulse are on the right. Map and pause are at the top.</p>':'')+b('defaults','Restore defaults')+b('main','Back')],
     audio:['Audio settings',()=>`<label>Master volume <output>${Math.round(getVol()*100)}%</output><input type="range" min="0" max="100" value="${Math.round(getVol()*100)}"></label>`+b('mute',getVol()?'Mute':'Unmute')+b('main','Back')],
     save:['Save management',()=>{const i=info();return'<p>Progress saves automatically on this device.</p><dl>'+row('Rooms explored',i.rooms)+row('Records found',i.records)+row('Pulse',i.pulse?'Acquired':'Not found')+'</dl>'+b('main','Back')+b('confirm','Reset progress…','danger')}],
